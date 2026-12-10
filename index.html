@@ -42,7 +42,15 @@ section,footer{position:relative;z-index:2}
 /* ---------- preloader ---------- */
 /* the preloader is a mini design run: a B+G+19 frame is built storey by storey while
    the analysis steps tick off, then it sways once in its first mode before the page opens */
-#loader{position:fixed;inset:0;z-index:1000;background:#05070a;display:flex;align-items:center;justify-content:center;gap:clamp(36px,7vw,110px);padding:34px 38px}
+#loader{position:fixed;inset:0;z-index:1000;background:#05070a;padding:34px 38px}
+.ld-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(36px,7vw,110px);padding:34px 38px;opacity:0}
+.no-fx .ld-stage{opacity:1}
+/* greeting shown before the design run */
+.ld-hello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;pointer-events:none}
+.ld-hello .w1{overflow:hidden;padding-bottom:.04em}
+.ld-hello .w1 span{display:block;font-family:var(--d);font-weight:700;font-size:clamp(58px,12vw,170px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;transform:translateY(110%)}
+.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(16px,2.2vw,24px);color:#9fb6c4;margin-top:16px;opacity:0}
+.no-fx .ld-hello{display:none}
 #loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
 #loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
 #ld-frame{height:min(64vh,520px);width:auto;overflow:visible}
@@ -348,7 +356,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   #quiet .qcap .mono{font-size:10px}
 
   /* preloader — the desktop row needs ~520px and collided on a phone */
-  #loader{flex-direction:column;gap:22px;padding:60px 24px calc(26px + env(safe-area-inset-bottom));align-items:center}
+  .ld-stage{flex-direction:column;gap:22px;padding:60px 24px calc(26px + env(safe-area-inset-bottom));align-items:center}
   #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
   #ld-frame{height:36vh}
   .ld-side{width:100%;max-width:300px}
@@ -413,6 +421,8 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 <div id="loader" aria-label="Loading">
   <div class="bar"></div>
   <div class="tag">GT PRASANTH ARVIND — PORTFOLIO 2026</div>
+  <div class="ld-hello"><div class="w1"><span>Welcome</span></div><div class="w2">to the portfolio of GT Prasanth Arvind</div></div>
+  <div class="ld-stage">
   <svg id="ld-frame" viewBox="0 0 192 412" aria-hidden="true"><line class="gnd" x1="0" y1="382" x2="172" y2="382"/><g class="sway"></g><text class="lvl" x="176" y="385">GL</text></svg>
   <div class="ld-side">
     <div class="ld-pct"><span>0</span><small>%</small></div>
@@ -425,6 +435,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
       <li data-at="84">Design checks — IS 456 · 13920</li>
       <li data-at="100">Issued for construction</li>
     </ul>
+  </div>
   </div>
 </div>
 <canvas id="bgfx"></canvas>
@@ -680,6 +691,22 @@ mqMobile.addEventListener('change', e => {
     });
   }
   drawFrame(0);
+  /* greeting first (once per browser session), then the design run starts */
+  let go=false;
+  const stage=loader.querySelector('.ld-stage');
+  const startRun=()=>{if(go)return;go=true;stage.style.opacity=1;};
+  let seen=false;
+  try{seen=sessionStorage.getItem('gt-welcome')==='1';sessionStorage.setItem('gt-welcome','1');}catch(e){}
+  if(!hasFX||seen){loader.querySelector('.ld-hello').style.display='none';startRun();}
+  else{
+    gsap.timeline()
+      .to('.ld-hello .w1 span',{y:0,duration:.85,ease:'power4.out',delay:.1})
+      .to('.ld-hello .w2',{opacity:1,duration:.6},'-=.45')
+      .to('.ld-hello',{opacity:0,y:-24,duration:.5,ease:'power2.in',delay:.75})
+      .to(stage,{opacity:1,duration:.45},'-=.1')
+      .call(startRun);
+    setTimeout(startRun,4200);                  /* safety net — never stuck on the greeting */
+  }
   const imgs=[...document.images].filter(im=>im.getAttribute('src')&&im.loading!=='lazy');
   let done=0,shown=0,finished=false;
   const total=Math.max(imgs.length,1);
@@ -688,8 +715,9 @@ mqMobile.addEventListener('change', e => {
     else{im.addEventListener('load',()=>done++);im.addEventListener('error',()=>done++);}
   });
   addEventListener('load',()=>{done=total;});
-  setTimeout(()=>{done=total;},3000);           // absolute cap — never stuck
+  setTimeout(()=>{done=total;},5000);           // absolute cap — never stuck
   const iv=setInterval(()=>{
+    if(!go)return;
     const target=Math.max(Math.round(done/total*100),Math.min(shown+1,96));
     if(shown<target){shown=Math.min(shown+2,target);pct.textContent=shown;bar.style.transform='scaleX('+shown/100+')';drawFrame(shown);}
     if(shown>=100)finish();
