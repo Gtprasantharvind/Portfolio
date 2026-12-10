@@ -73,7 +73,8 @@ section,footer{position:relative;z-index:2}
 
 /* ---------- hero ---------- */
 #hero{position:relative;height:100svh;overflow:hidden;display:flex;align-items:flex-end}
-#three-wrap{position:absolute;inset:0}
+/* fixed to the viewport (not clipped by the hero box) so the tower dissolves while the next section scrolls over it */
+#three-wrap{position:fixed;inset:0;z-index:1;pointer-events:none}
 .hero-in{position:relative;z-index:2;width:100%;max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,48px) 9vh}
 .hero-eyebrow .nw{white-space:nowrap}
 .hero-eyebrow{font-family:var(--m);font-size:11.5px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase}
@@ -686,6 +687,12 @@ function heroIn(){
       pos.push((x/cv.width-.5)*3.4,-(y/cv.height-.5)*3.4*ratio,(Math.random()-.5)*.45);
       const t=y/cv.height;col.push(.34+t*.2,.72-t*.25,.94-t*.2);
     }
+    /* each particle gets a random drift direction for the scroll-out dissolve */
+    const base=Float32Array.from(pos),dir=new Float32Array(pos.length);
+    for(let i=0;i<dir.length;i+=3){
+      const a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),r=.6+Math.random()*1.4;
+      dir[i]=Math.sin(b)*Math.cos(a)*r;dir[i+1]=Math.sin(b)*Math.sin(a)*r*.6+.35*r;dir[i+2]=Math.cos(b)*r;
+    }
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
@@ -693,20 +700,30 @@ function heroIn(){
     const pts=new THREE.Points(g,m);
     pts.position.x=isMobile?0:1.9;if(isMobile){pts.position.y=.5;m.opacity=.4;}
     scene.add(pts);
-    let mx=0,my=0,prog=0;
+    let mx=0,my=0,prog=0,sp=0,lastDis=-1;
     addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
-    if(hasFX){
-      ScrollTrigger.create({trigger:'#hero',start:'top top',end:'bottom top',scrub:true,
-        onUpdate:st=>{prog=st.progress;}});
-    }
+    /* progress = how far the hero has scrolled away (0 → 1). Plain scroll maths, so it
+       also works if GSAP failed to load — the fixed canvas must always fade out. */
+    const hero=document.getElementById('hero');
+    const readProg=()=>{prog=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight*1.05)));};
+    addEventListener('scroll',readProg,{passive:true});readProg();
+    const posAttr=g.getAttribute('position');
     (function anim(t){
       requestAnimationFrame(anim);
-      if(prog>=.999)return;          /* hero is off-screen — stop feeding the GPU */
-      pts.rotation.y=t*.00012+mx*.5+prog*1.4;
-      pts.rotation.x=my*.2+prog*.3;
-      cam.position.z=7-prog*2.4;
-      m.size=.022+prog*.05;
-      m.opacity=(isMobile?.4:.95)*(1-prog);
+      sp+=(prog-sp)*.12;             /* eased, so fast scrolls still dissolve smoothly */
+      if(sp>=.995&&prog>=.995){wrap.style.visibility='hidden';return;}   /* gone — stop feeding the GPU */
+      wrap.style.visibility='';
+      const e=sp*sp*(3-2*sp);        /* smoothstep */
+      if(Math.abs(e-lastDis)>.0005){ /* push particles outward as the page scrolls */
+        const k=e*2.6,arr=posAttr.array;
+        for(let i=0;i<arr.length;i++)arr[i]=base[i]+dir[i]*k;
+        posAttr.needsUpdate=true;lastDis=e;
+      }
+      pts.rotation.y=t*.00012+mx*.5+e*1.1;
+      pts.rotation.x=my*.2+e*.25;
+      cam.position.z=7-e*1.6;
+      m.size=.022+e*.03;
+      m.opacity=(isMobile?.4:.95)*Math.pow(1-e,1.6);
       renderer.render(scene,cam);
     })(0);
   };
