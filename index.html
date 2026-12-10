@@ -98,8 +98,6 @@ section,footer{position:relative;z-index:2}
 #counter.hide{opacity:0;transform:translateY(8px);pointer-events:none}
 #contact-link{padding:9px 18px;border:1px solid var(--line);border-radius:99px;background:rgba(10,13,17,.55);backdrop-filter:blur(10px);color:var(--text)}
 #contact-link:hover{border-color:var(--accent);color:var(--accent)}
-#atlas-link{padding:9px 18px;border:1px solid var(--line);border-radius:99px;background:rgba(10,13,17,.55);backdrop-filter:blur(10px);color:var(--muted)}
-#atlas-link:hover{border-color:var(--accent);color:var(--accent)}
 #progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--accent);z-index:210;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
 
 /* ---------- hero ---------- */
@@ -297,7 +295,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   #chrome-bg{display:block}
   #topbar{top:calc(12px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));gap:8px}
   #brand{font-size:9.5px;letter-spacing:.08em}
-  #atlas-link,#contact-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:9.5px;letter-spacing:.08em}
+  #contact-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:9.5px;letter-spacing:.08em}
   /* the bottom-left chapter counter and the vertical scroll cue sat on top of body
      copy on nearly every screen — the top progress bar carries that job on mobile */
   #counter{display:none}
@@ -399,7 +397,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 }
 @media(max-width:380px){
   #brand{font-size:8.6px;letter-spacing:.04em}
-  #atlas-link,#contact-link{padding:0 11px;font-size:9px}
+  #contact-link{padding:0 11px;font-size:9px}
 }
 @media(max-width:820px) and (orientation:landscape){
   .hpanel{min-height:88vh}
@@ -451,7 +449,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 <div id="topbar">
   <div class="chrome" id="brand"><b>GT</b><i>·</i>PRASANTH ARVIND</div>
   <div class="tb-right">
-    <a class="chrome" id="atlas-link" href="map.html" data-cursor="MAP">Atlas</a>
     <a class="chrome" id="contact-link" href="#contact">Let's talk</a>
   </div>
 </div>
@@ -632,7 +629,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   <div class="c-links" style="margin-top:12px">
     <a class="magnet" href="GT_Prasanth_Arvind_CV.pdf" download><i>↓</i> CV</a>
     <a class="magnet" href="GT_Prasanth_Arvind_Portfolio.pdf" download><i>↓</i> PORTFOLIO PDF</a>
-    <a class="magnet" href="map.html"><i>◎</i> ATLAS — WHERE I WORK</a>
     <span><i>◎</i> COIMBATORE, TN, INDIA</span>
   </div>
 </section>
