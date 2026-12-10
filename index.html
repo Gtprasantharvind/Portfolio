@@ -75,6 +75,7 @@ section,footer{position:relative;z-index:2}
 #hero{position:relative;height:100svh;overflow:hidden;display:flex;align-items:flex-end}
 #three-wrap{position:absolute;inset:0}
 .hero-in{position:relative;z-index:2;width:100%;max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,48px) 9vh}
+.hero-eyebrow .nw{white-space:nowrap}
 .hero-eyebrow{font-family:var(--m);font-size:11.5px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase}
 .h-line{overflow:hidden;padding-bottom:.06em}
 h1{font-size:clamp(54px,10.5vw,148px);font-weight:700;line-height:.94;letter-spacing:-.03em;text-transform:uppercase}
@@ -104,6 +105,7 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .quote{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px}
 .quote .ql{overflow:hidden}
 .quote .ql span{display:block;font-family:var(--s);font-style:italic;font-size:clamp(22px,3.4vw,38px);line-height:1.4;color:#dfe8ee;transform:translateY(110%)}
+.quote .who .role::before{content:' · '}
 .quote .who{font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted);margin-top:30px;text-transform:uppercase;opacity:0}
 .quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px}
 
@@ -288,6 +290,10 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .quote{min-height:52vh;padding:46px 22px}
   .quote::before{margin-bottom:26px}
   .quote .who{margin-top:22px}
+  /* each quote line wraps evenly instead of leaving one orphan word */
+  .quote .ql span{text-wrap:balance;max-width:30ch;margin:0 auto}
+  .quote .who .role{display:block;margin-top:6px;opacity:.75}
+  .quote .who .role::before{content:none}
 
   /* section rhythm — the desktop 14–16vh paddings added ~3 screens on a phone */
   #bst{padding:12vh 0 5vh}
@@ -400,7 +406,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 <section id="hero" data-ch="01">
   <div id="three-wrap"></div>
   <div class="hero-in">
-    <span class="hero-eyebrow">Structural Design Engineer · RCC High-Rise</span>
+    <span class="hero-eyebrow"><span class="nw">Structural Design Engineer ·</span> <span class="nw">RCC High-Rise</span></span>
     <h1>
       <span class="h-line"><span class="w">GT Prasanth</span></span>
       <span class="h-line"><span class="w ghost">Arvind</span></span>
@@ -430,7 +436,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   <div class="ql"><span>“The technical man must not be lost in his own technology;</span></div>
   <div class="ql"><span>he must be able to appreciate life, and life is art,</span></div>
   <div class="ql"><span>drama, music, and most importantly, people.”</span></div>
-  <div class="who">Fazlur Rahman Khan · Structural Engineer</div>
+  <div class="who">Fazlur Rahman Khan<span class="role">Structural Engineer</span></div>
 </section>
 
 <!-- ETABS -->
@@ -507,7 +513,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 <section class="quote">
   <div class="ql"><span>“Architecture is the will of an epoch</span></div>
   <div class="ql"><span>translated into space.”</span></div>
-  <div class="who">Mies van der Rohe · Architect</div>
+  <div class="who">Mies van der Rohe<span class="role">Architect</span></div>
 </section>
 
 <!-- BIM COORDINATION -->
