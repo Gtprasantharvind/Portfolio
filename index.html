@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* every load / refresh starts at the top: stop the browser restoring the old scroll
+   position, and drop any #section left in the address bar from an earlier click */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GT Prasanth Arvind — Structural Design Engineer</title>
 <meta name="description" content="Portfolio of GT Prasanth Arvind — Structural Design Engineer. Analysis and design of multi-storey RCC buildings in ETABS and SAFE to IS codes, with BIM coordination.">
@@ -650,6 +656,10 @@ if(!hasFX){
   if(tEl){tEl.style.overflowX='auto';tEl.style.width='auto';}
 }
 gsap.registerPlugin(ScrollTrigger);
+if(ScrollTrigger.clearScrollMemory)ScrollTrigger.clearScrollMemory('manual');
+scrollTo(0,0);
+addEventListener('beforeunload',()=>scrollTo(0,0));
+addEventListener('load',()=>scrollTo(0,0));
 const mqMobile = matchMedia('(max-width: 820px)');
 let isMobile = mqMobile.matches;   /* live: re-read on rotate / resize */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
