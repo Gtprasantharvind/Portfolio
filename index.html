@@ -40,10 +40,27 @@ section,footer{position:relative;z-index:2}
 @media(hover:hover){body,a,.tile{cursor:none}}
 
 /* ---------- preloader ---------- */
-#loader{position:fixed;inset:0;z-index:1000;background:#05070a;display:flex;align-items:flex-end;justify-content:space-between;padding:34px 38px}
-#loader .pct{font-family:var(--d);font-weight:700;font-size:clamp(70px,14vw,180px);line-height:.8;color:var(--text)}
-#loader .tag{font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted);margin-bottom:14px}
-#loader .bar{position:absolute;top:0;left:0;height:2px;width:0%;background:var(--accent)}
+/* the preloader is a mini design run: a B+G+19 frame is built storey by storey while
+   the analysis steps tick off, then it sways once in its first mode before the page opens */
+#loader{position:fixed;inset:0;z-index:1000;background:#05070a;display:flex;align-items:center;justify-content:center;gap:clamp(36px,7vw,110px);padding:34px 38px}
+#loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
+#loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
+#ld-frame{height:min(64vh,520px);width:auto;overflow:visible}
+#ld-frame line{stroke:var(--accent);stroke-linecap:round}
+#ld-frame .col{stroke-width:1.6}
+#ld-frame .bm{stroke-width:1.2;opacity:.75}
+#ld-frame .gnd{stroke:#3a4652;stroke-width:1}
+#ld-frame .lvl{font:9px var(--m);fill:#56656f;letter-spacing:.1em}
+.ld-side{max-width:360px}
+.ld-pct{font-family:var(--d);font-weight:700;font-size:clamp(64px,9vw,128px);line-height:.85;color:var(--text);letter-spacing:-.02em}
+.ld-pct small{font-size:.32em;color:var(--muted);font-weight:500;margin-left:6px}
+.ld-storey{font-family:var(--m);font-size:11px;letter-spacing:.22em;color:var(--accent);margin:14px 0 22px;text-transform:uppercase}
+.ld-log{list-style:none;font-family:var(--m);font-size:11.5px;letter-spacing:.06em;line-height:2.15;color:#45525d}
+.ld-log li{display:flex;gap:12px;transition:color .25s}
+.ld-log li::before{content:'·';width:12px;color:#45525d}
+.ld-log li.run{color:#cfd8de}.ld-log li.run::before{content:'›';color:var(--accent)}
+.ld-log li.ok{color:#8b98a5}.ld-log li.ok::before{content:'✓';color:var(--accent)}
+.ld-log li.fin{color:var(--text)}
 
 /* ---------- custom cursor ---------- */
 #cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
@@ -331,10 +348,14 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   #quiet .qcap .mono{font-size:10px}
 
   /* preloader — the desktop row needs ~520px and collided on a phone */
-  #loader{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px;
-    padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
-  #loader .pct{font-size:21vw}
-  #loader .tag{font-size:9px;letter-spacing:.22em;margin-bottom:0}
+  #loader{flex-direction:column;gap:22px;padding:60px 24px calc(26px + env(safe-area-inset-bottom));align-items:center}
+  #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
+  #ld-frame{height:36vh}
+  .ld-side{width:100%;max-width:300px}
+  .ld-pct{font-size:16vw}
+  .ld-storey{font-size:9.5px;margin:10px 0 14px}
+  .ld-log{font-size:10.5px;line-height:1.95}
+  .ld-log li{white-space:nowrap}
 
   /* etabs — keep the decorative numeral behind the cards, not the headline */
   #etabs .bignum{font-size:26vw;top:auto;bottom:3vh;right:-6vw}
@@ -389,7 +410,23 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </head>
 <body>
 
-<div id="loader"><div class="bar"></div><div><div class="tag">GT PRASANTH ARVIND — PORTFOLIO 2026</div><div class="pct">0</div></div><div class="tag">LOADING MODEL DATA</div></div>
+<div id="loader" aria-label="Loading">
+  <div class="bar"></div>
+  <div class="tag">GT PRASANTH ARVIND — PORTFOLIO 2026</div>
+  <svg id="ld-frame" viewBox="0 0 192 412" aria-hidden="true"><line class="gnd" x1="0" y1="382" x2="172" y2="382"/><g class="sway"></g><text class="lvl" x="176" y="385">GL</text></svg>
+  <div class="ld-side">
+    <div class="ld-pct"><span>0</span><small>%</small></div>
+    <div class="ld-storey">Storey <b>B</b> of B+G+19</div>
+    <ul class="ld-log">
+      <li data-at="4">Grid &amp; levels set</li>
+      <li data-at="22">Columns &amp; beams placed</li>
+      <li data-at="46">Gravity &amp; wind — IS 875</li>
+      <li data-at="66">Seismic analysis — IS 1893</li>
+      <li data-at="84">Design checks — IS 456 · 13920</li>
+      <li data-at="100">Issued for construction</li>
+    </ul>
+  </div>
+</div>
 <canvas id="bgfx"></canvas>
 <div id="cur"></div><div id="cur-ring"></div>
 <div id="progress"></div>
@@ -613,7 +650,36 @@ mqMobile.addEventListener('change', e => {
 /* ================= preloader (self-contained, guaranteed to finish) ================= */
 (function(){
   const loader=document.getElementById('loader');
-  const pct=loader.querySelector('.pct'),bar=loader.querySelector('.bar');
+  const pct=loader.querySelector('.ld-pct span'),bar=loader.querySelector('.bar');
+  const storeyEl=loader.querySelector('.ld-storey b'),steps=[...loader.querySelectorAll('.ld-log li')];
+  /* build the frame: 21 levels (basement + G+19), 3 bays */
+  const NS='http://www.w3.org/2000/svg',g=loader.querySelector('#ld-frame .sway');
+  const LV=21,H=18,X=[16,62,108,154],BASE=400;
+  const levels=[];
+  for(let i=0;i<LV;i++){
+    const y0=BASE-H*i,y1=y0-H,cols=[];
+    X.forEach(x=>{const l=document.createElementNS(NS,'line');l.setAttribute('class','col');
+      l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',y0);l.setAttribute('y2',y0);g.appendChild(l);cols.push(l);});
+    const b=document.createElementNS(NS,'line');b.setAttribute('class','bm');
+    b.setAttribute('x1',X[0]);b.setAttribute('x2',X[0]);b.setAttribute('y1',y1);b.setAttribute('y2',y1);g.appendChild(b);
+    levels.push({y0,y1,cols,b});
+  }
+  const label=i=>i<=0?'B':i===1?'G':'G+'+(i-1);
+  function drawFrame(p){                       /* p: 0..100 */
+    const f=p/100*LV;
+    levels.forEach((L,i)=>{
+      const t=Math.max(0,Math.min(1,f-i));      /* this storey's own progress */
+      const tc=Math.min(1,t/.6),tb=Math.max(0,(t-.55)/.45);
+      L.cols.forEach(c=>c.setAttribute('y2',L.y0-(L.y0-L.y1)*tc));
+      L.b.setAttribute('x2',X[0]+(X[3]-X[0])*tb);
+    });
+    storeyEl.textContent=label(Math.min(LV-1,Math.floor(f)));
+    steps.forEach((li,k)=>{
+      const at=+li.dataset.at,prev=k?+steps[k-1].dataset.at:0;
+      li.className=p>=at?(at===100?'ok fin':'ok'):(p>=prev?'run':'');
+    });
+  }
+  drawFrame(0);
   const imgs=[...document.images].filter(im=>im.getAttribute('src')&&im.loading!=='lazy');
   let done=0,shown=0,finished=false;
   const total=Math.max(imgs.length,1);
@@ -625,13 +691,19 @@ mqMobile.addEventListener('change', e => {
   setTimeout(()=>{done=total;},3000);           // absolute cap — never stuck
   const iv=setInterval(()=>{
     const target=Math.max(Math.round(done/total*100),Math.min(shown+1,96));
-    if(shown<target){shown=Math.min(shown+3,target);pct.textContent=shown;bar.style.width=shown+'%';}
+    if(shown<target){shown=Math.min(shown+2,target);pct.textContent=shown;bar.style.transform='scaleX('+shown/100+')';drawFrame(shown);}
     if(shown>=100)finish();
   },24);
   function finish(){
     if(finished)return;finished=true;clearInterval(iv);
     if(hasFX){
-      gsap.to('#loader',{yPercent:-100,duration:1,ease:'power4.inOut',delay:.15,
+      /* first-mode sway: the finished frame rocks once and settles, then the curtain lifts */
+      if(!reduced)gsap.timeline({onStart:()=>gsap.set(g,{svgOrigin:'85 400'})})
+        .to(g,{skewX:-4,duration:.16,ease:'sine.out'})
+        .to(g,{skewX:2.6,duration:.24,ease:'sine.inOut'})
+        .to(g,{skewX:-1.1,duration:.2,ease:'sine.inOut'})
+        .to(g,{skewX:0,duration:.18,ease:'sine.out'});
+      gsap.to('#loader',{yPercent:-100,duration:1,ease:'power4.inOut',delay:reduced?.15:.6,
         onComplete:()=>{loader.style.display='none';heroIn();}});
     }else{
       loader.style.transition='transform .7s ease, opacity .7s ease';
