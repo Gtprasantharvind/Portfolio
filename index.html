@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded',function(){
   var GRJ_MONTHS=12;                          /* GRJ Builders: Aug 2022 – Aug 2023 (1 year) */
   var now=new Date();
   var ak=(now.getFullYear()-AK_START.getFullYear())*12+(now.getMonth()-AK_START.getMonth())-(now.getDate()<AK_START.getDate()?1:0);
-  ak=Math.max(0,ak);var total=ak+GRJ_MONTHS;
+  ak=Math.max(0,ak);var total=ak+GRJ_MONTHS;window.__gtAK=ak;
   function parts(m){return{y:Math.floor(m/12),m:m%12};}
   function pl(n,w){return n+' '+w+(n===1?'':'s');}
   function fmt(m,f){var p=parts(m);
@@ -122,7 +122,7 @@ section,footer{position:relative;z-index:2}
   cursor:pointer!important;font-family:var(--m);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);-webkit-tap-highlight-color:transparent}
 .ld-gate:focus{outline:none}
 .ld-gate:hover .ld-gate-t,.ld-gate:focus-visible .ld-gate-t{color:var(--text)}
-.ld-gate-t{transition:color .3s;padding-left:.34em}
+.ld-gate-t{transition:color .25s;padding-left:.34em}
 .ld-pulse{width:11px;height:11px;border-radius:50%;background:var(--accent);animation:ldpulse 1.9s ease-out infinite}
 @keyframes ldpulse{0%{box-shadow:0 0 0 0 rgba(86,200,240,.55)}80%,100%{box-shadow:0 0 0 24px rgba(86,200,240,0)}}
 @media(prefers-reduced-motion:reduce){.ld-pulse{animation:none;box-shadow:0 0 0 6px rgba(86,200,240,.18)}}
@@ -131,7 +131,7 @@ section,footer{position:relative;z-index:2}
 
 /* ---------- custom cursor ---------- */
 #cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
-#cur-ring{position:fixed;z-index:899;width:38px;height:38px;border-radius:50%;border:1px solid rgba(86,200,240,.5);pointer-events:none;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:0;letter-spacing:.14em;color:#06222e;transition:width .3s,height .3s,font-size .2s,background .3s}
+#cur-ring{position:fixed;z-index:899;width:38px;height:38px;border-radius:50%;border:1px solid rgba(86,200,240,.5);pointer-events:none;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:0;letter-spacing:.14em;color:#06222e;transition:width .25s,height .25s,font-size .25s,background .25s}
 #cur-ring.big{width:86px;height:86px;background:var(--accent);border-color:var(--accent);font-size:10px}
 @media(hover:none){#cur,#cur-ring{display:none}}
 
@@ -146,7 +146,7 @@ section,footer{position:relative;z-index:2}
 #chrome-bg{display:none;position:fixed;top:0;left:0;right:0;height:96px;z-index:119;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,9,12,.94) 0%,rgba(7,9,12,.86) 46%,rgba(7,9,12,0) 100%)}
 #brand b{color:var(--text)}#brand i{color:var(--accent);font-style:normal}
-#counter{bottom:26px;left:30px;transition:opacity .35s,transform .35s}
+#counter{bottom:26px;left:30px;transition:opacity .25s,transform .25s}
 #counter b{color:var(--accent);font-size:15px}
 #counter.hide{opacity:0;transform:translateY(8px);pointer-events:none}
 #contact-link{padding:9px 18px;border:1px solid var(--line);border-radius:99px;background:rgba(10,13,17,.55);backdrop-filter:blur(10px);color:var(--text)}
@@ -185,12 +185,22 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .ch-label::before{content:'';width:34px;height:1px;background:var(--accent)}
 
 /* ---------- quotes ---------- */
-.quote{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px}
+.quote{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px}
 .quote .ql{overflow:hidden}
 .quote .ql span{display:block;font-family:var(--s);font-style:italic;font-size:clamp(22px,3.4vw,38px);line-height:1.4;color:#dfe8ee;transform:translateY(110%)}
 .quote .who .role::before{content:' · '}
 .quote .who{font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted);margin-top:30px;text-transform:uppercase;opacity:0}
-.quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px}
+.quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px;position:relative;z-index:1}
+.quote{position:relative;overflow:hidden}
+.quote .ql,.quote .who{position:relative;z-index:1}
+/* thin-line drawings behind the quotes: framed tube (Khan), glass curtain wall (Mies) */
+.qdraw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;width:auto;pointer-events:none;z-index:0}
+.qdraw line,.qdraw path,.qdraw rect{fill:none;stroke:var(--accent);vector-effect:non-scaling-stroke}
+.qdraw .c{stroke-width:1;opacity:.16}.qdraw .f{stroke-width:.8;opacity:.09}.qdraw .g{stroke-width:.8;opacity:.13}
+.qdraw .o{stroke-width:1.2;opacity:.26}.qdraw .t{stroke-width:.9;opacity:.26;stroke-linejoin:round}
+.qdraw .glint{fill:url(#qglint);stroke:none;opacity:0}
+.stats b{font-variant-numeric:tabular-nums}
+.stats b.sm i{font-style:normal}
 
 /* ---------- BST title ---------- */
 #bst{padding:16vh 0 6vh}
@@ -234,7 +244,7 @@ h2.ch-title .serif{text-transform:none;font-weight:400;color:#9fb6c4}
 .scol{display:flex;flex-direction:column;gap:18px;will-change:transform}
 .sheet{position:relative;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);padding:10px}
 .sheet img{width:100%;height:auto}
-.sheet .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 13px;font-family:var(--m);font-size:10.5px;letter-spacing:.08em;color:#eee;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));opacity:0;transition:.3s}
+.sheet .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 13px;font-family:var(--m);font-size:10.5px;letter-spacing:.08em;color:#eee;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));opacity:0;transition:.25s}
 .sheet:hover .cap{opacity:1}
 .sheet .cap i{color:var(--accent);font-style:normal;margin-right:8px}
 @media(max-width:760px){.sheet-cols{grid-template-columns:1fr}}
@@ -254,7 +264,7 @@ body:has(.psc-ov) #cur,body:has(.psc-ov) #cur-ring{opacity:0}
 #etabs .bignum{position:absolute;right:-2vw;top:6vh;font-size:clamp(160px,30vw,420px);font-weight:700;color:transparent;-webkit-text-stroke:1.5px rgba(86,200,240,.14);line-height:.8;pointer-events:none}
 .ak-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,44px);margin-top:44px}
 .ak-card{padding:clamp(24px,3vw,44px);border:1px solid var(--line);border-radius:16px;text-align:center;
-  background:radial-gradient(600px 300px at 70% 8%,rgba(86,200,240,.07),transparent 60%),var(--bg2);will-change:transform;opacity:0;transform:translateY(60px)}
+  background:radial-gradient(600px 300px at 70% 8%,rgba(86,200,240,.07),transparent 60%),var(--bg2);will-change:transform;opacity:0;transform:translateY(40px)}
 .ak-card img{max-height:330px;width:auto;max-width:100%;margin:0 auto;filter:drop-shadow(0 0 30px rgba(86,200,240,.15)) drop-shadow(0 18px 34px rgba(0,0,0,.5))}
 .ak-card .fcap{font-family:var(--m);font-size:11px;color:var(--muted);margin-top:18px;letter-spacing:.08em}
 .ak-card .fcap i{color:var(--accent);font-style:normal;margin-right:8px}
@@ -381,11 +391,12 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   #intro p{font-size:clamp(21px,5.7vw,29px)}
 
   /* quotes */
-  .quote{min-height:52vh;padding:46px 22px}
+  .quote{padding:46px 22px}   /* still a full screen on phones: nothing above or below shows */
   .quote::before{margin-bottom:26px}
   .quote .who{margin-top:22px}
   /* each quote line wraps evenly instead of leaving one orphan word */
   .quote .ql span{text-wrap:balance;max-width:30ch;margin:0 auto}
+  .qdraw{height:78%}
   .quote .who .role{display:block;margin-top:6px;opacity:.75}
   .quote .who .role::before{content:none}
 
@@ -459,7 +470,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .hero-row p{font-size:13px}
   .btn{padding:11px 20px}
   #scroll-cue{display:none}
-  .quote{min-height:auto;padding:60px 24px}
+  .quote{padding:60px 24px}
 }
 @media(max-width:380px){
   #brand{font-size:8.6px;letter-spacing:.04em}
@@ -557,7 +568,8 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </section>
 
 <!-- QUOTE 1 -->
-<section class="quote">
+<section class="quote q-khan">
+  <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <div class="ql"><span>“The technical man must not be lost in his own technology;</span></div>
   <div class="ql"><span>he must be able to appreciate life, and life is art,</span></div>
   <div class="ql"><span>drama, music, and most importantly, people.”</span></div>
@@ -576,7 +588,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
       <div><b>19</b><span>Projects handled</span></div>
       <div><b>B+G+19</b><span>Tallest building</span></div>
       <div><b data-exp="ak" data-fmt="tile">2 yrs <small>1 mo</small></b><span>Structural design</span></div>
-      <div><b class="sm">IS 456 · 1893<br>13920 · 875</b><span>Design codes</span></div>
+      <div><b class="sm"><i>IS 456</i><i> · 1893</i><br><i>13920</i><i> · 875</i></b><span>Design codes</span></div>
     </div>
     <div class="ak-grid">
       <div class="ak-card" data-cursor="VIEW"><img loading="lazy" src="assets/cut_ak1.webp" alt="Twin towers"><div class="fcap"><i>01</i>TWIN TOWERS — 2× G+11, ~40 M</div></div>
@@ -666,7 +678,8 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 
 
 <!-- QUOTE 2 -->
-<section class="quote">
+<section class="quote q-mies">
+  <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <div class="ql"><span>“Architecture is the will of an epoch</span></div>
   <div class="ql"><span>translated into space.”</span></div>
   <div class="who">Mies van der Rohe<span class="role">Architect</span></div>
@@ -783,6 +796,7 @@ mqMobile.addEventListener('change', e => {
   const touch=()=>{try{localStorage.setItem(KEY,Date.now());}catch(e){}};
   addEventListener('pagehide',touch);document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();});
   const mode=!hasFX?'plain':(last&&NOW-last<QUICK)?'skip':last?'again':'first';
+  window.__gtBuild=(mode==='first'&&!reduced);   /* the hero tower rises floor by floor only on the very first visit */
   const variant=part+(mode==='again'?'-again':'');
   /* word timings (seconds into each clip), measured from the recordings */
   const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"open":8.01},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"open":8.43},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"open":8.65},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"open":8.85},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"open":8.33},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"open":8.59}};
@@ -854,7 +868,7 @@ mqMobile.addEventListener('change', e => {
   }
   /* quick refresh: the design-run loader (frame built storey by storey, steps ticking off) */
   if(mode!=='skip')document.documentElement.classList.remove('ld-quick');
-  let drawFrame=()=>{},frameG=null;
+  let drawFrame=()=>{},frameG=null,swayFrame=null;
   if(mode==='skip'){
     loader.classList.remove('gated');loader.classList.add('skip');
     const pctEl=loader.querySelector('.ld-pct span'),storeyEl=loader.querySelector('.ld-storey b'),steps=[...loader.querySelectorAll('.ld-log li')];
@@ -882,6 +896,23 @@ mqMobile.addEventListener('change', e => {
         li.className=p>=at?(at===100?'ok fin':'ok'):(p>=prev?'run':'');});
     };
     drawFrame(0);
+    /* gentle sway in the tower's first mode: the top moves most, the base not at all.
+       phi(z)=1-cos(pi*z/2H); a lightly damped free vibration (damping exaggerated so it settles in ~1.5 s) */
+    swayFrame=function(){
+      const A=6,T=.62,ZETA=.14,DUR=1.5,w=2*Math.PI/T,wd=w*Math.sqrt(1-ZETA*ZETA);
+      const phi=k=>1-Math.cos(Math.PI*k/(2*LV));
+      const t0=performance.now();
+      (function step(now){
+        const t=Math.min(DUR,(now-t0)/1000);
+        const u=A*Math.exp(-ZETA*w*t)*Math.sin(wd*t)*(1-Math.pow(t/DUR,4));
+        levels.forEach((L,i)=>{
+          const lo=u*phi(i),hi=u*phi(i+1);
+          L.cols.forEach((c,j)=>{c.setAttribute('x1',X[j]+lo);c.setAttribute('x2',X[j]+hi);});
+          L.b.setAttribute('x1',X[0]+hi);L.b.setAttribute('x2',X[3]+hi);
+        });
+        if(t<DUR)requestAnimationFrame(step);
+      })(t0);
+    };
   }
   else if(mode==='plain'){loader.classList.remove('gated');}
   else{
@@ -911,12 +942,8 @@ mqMobile.addEventListener('change', e => {
   function finish(){
     if(finished)return;finished=true;clearInterval(iv);
     if(hasFX){
-      if(mode==='skip'&&frameG&&!reduced){         /* the finished frame sways once in its first mode, then the curtain lifts */
-        gsap.set(frameG,{svgOrigin:'85 400'});
-        gsap.timeline().to(frameG,{skewX:-4,duration:.16,ease:'sine.out'}).to(frameG,{skewX:2.6,duration:.24,ease:'sine.inOut'})
-          .to(frameG,{skewX:-1.1,duration:.2,ease:'sine.inOut'}).to(frameG,{skewX:0,duration:.18,ease:'sine.out'});
-      }
-      gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:mode==='skip'?(reduced?.15:.6):.05,
+      if(mode==='skip'&&swayFrame&&!reduced)swayFrame();   /* the finished frame sways gently, then the curtain lifts */
+      gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:mode==='skip'?(reduced?.15:.9):.05,
         onComplete:()=>{loader.style.display='none';heroIn();}});
     }else{
       loader.style.transition='transform .7s ease, opacity .7s ease';
@@ -926,12 +953,26 @@ mqMobile.addEventListener('change', e => {
   }
 })();
 
+/* ================= motion system: every reveal on the page reads from here =================
+   fast  — hovers and small UI changes (CSS uses .25s to match)
+   text  — lines of text sliding up out of a mask
+   block — cards, rows and panels rising into place (rise = distance)
+   fade  — plain opacity fades                                                          */
+const MOTION={
+  fast:.25,
+  text:{duration:1,ease:'power4.out',stagger:.12},
+  block:{duration:.9,ease:'power3.out',stagger:.1},
+  rise:40,
+  fade:{duration:1,ease:'power2.out'}
+};
+
 /* ================= hero entrance ================= */
 function heroIn(){
   if(!hasFX)return;
-  gsap.to('#hero h1 .w',{y:0,duration:1.1,ease:'power4.out',stagger:.12});
-  gsap.to('.hero-serif',{opacity:1,duration:1,delay:.5});
-  gsap.to('.hero-row',{opacity:1,duration:1,delay:.7});
+  window.__gtHeroIn=true;if(window.__gtRise)window.__gtRise();
+  gsap.to('#hero h1 .w',{y:0,...MOTION.text});
+  gsap.to('.hero-serif',{opacity:1,...MOTION.fade,delay:.5});
+  gsap.to('.hero-row',{opacity:1,...MOTION.fade,delay:.7});
 }
 
 /* ================= custom cursor ================= */
@@ -967,11 +1008,11 @@ function heroIn(){
     cv.width=s;cv.height=Math.round(s*ratio);
     const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
     const d=ctx.getImageData(0,0,cv.width,cv.height).data;
-    const pos=[],col=[];
+    const pos=[],col=[],hgt=[];
     for(let y=0;y<cv.height;y+=2)for(let x=0;x<cv.width;x+=2){
       const i=(y*cv.width+x)*4;if(d[i+3]<80)continue;
       pos.push((x/cv.width-.5)*3.4,-(y/cv.height-.5)*3.4*ratio,(Math.random()-.5)*.45);
-      const t=y/cv.height;col.push(.34+t*.2,.72-t*.25,.94-t*.2);
+      const t=y/cv.height;col.push(.34+t*.2,.72-t*.25,.94-t*.2);hgt.push(1-t);
     }
     /* each particle gets a random drift direction for the scroll-out dissolve */
     const dir=new Float32Array(pos.length);
@@ -983,15 +1024,23 @@ function heroIn(){
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setAttribute('aCol',new THREE.Float32BufferAttribute(col,3));
     g.setAttribute('aDir',new THREE.Float32BufferAttribute(dir,3));
+    g.setAttribute('aH',new THREE.Float32BufferAttribute(hgt,1));
     /* the dissolve runs on the graphics card: one number (uK) per frame, no buffer re-uploads */
-    const U={uK:{value:0},uSize:{value:.022*PR},uScale:{value:innerHeight*.5},uOp:{value:isMobile?.4:.95}};
+    const U={uB:{value:window.__gtBuild?0:1},uK:{value:0},uSize:{value:.022*PR},uScale:{value:innerHeight*.5},uOp:{value:isMobile?.4:.95}};
     const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
-      vertexShader:'attribute vec3 aCol;attribute vec3 aDir;uniform float uK;uniform float uSize;uniform float uScale;varying vec3 vC;'+
-        'void main(){vC=aCol;vec4 mv=modelViewMatrix*vec4(position+aDir*uK,1.0);gl_PointSize=uSize*(uScale/-mv.z);gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform float uOp;varying vec3 vC;void main(){gl_FragColor=vec4(vC,uOp);}'});
+      /* uB (0→1) raises the tower floor by floor: each of 24 bands of height fades in and settles down into place */
+      vertexShader:'attribute vec3 aCol;attribute vec3 aDir;attribute float aH;uniform float uK;uniform float uB;uniform float uSize;uniform float uScale;varying vec3 vC;varying float vB;'+
+        'void main(){vC=aCol;float fl=floor(aH*24.0)/24.0;float k=clamp((uB*1.12-fl)/0.12,0.0,1.0);k=k*k*(3.0-2.0*k);vB=k;'+
+        'vec3 p=position+aDir*uK;p.y+=(1.0-k)*0.18;vec4 mv=modelViewMatrix*vec4(p,1.0);gl_PointSize=uSize*(uScale/-mv.z);gl_Position=projectionMatrix*mv;}',
+      fragmentShader:'uniform float uOp;varying vec3 vC;varying float vB;void main(){if(vB<0.01)discard;gl_FragColor=vec4(vC,uOp*vB);}'});
     const pts=new THREE.Points(g,m);
     pts.position.x=isMobile?0:1.9;if(isMobile){pts.position.y=.5;}
     scene.add(pts);
+    if(window.__gtBuild){
+      window.__gtRise=()=>{window.__gtRise=null;
+        if(window.gsap)gsap.to(U.uB,{value:1,duration:1.9,ease:'power2.inOut',delay:.15});else U.uB.value=1;};
+      if(window.__gtHeroIn)window.__gtRise();
+    }
     let mx=0,my=0,prog=0,sp=0,shown=true;
     addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
     /* progress = how far the hero has scrolled away (0 → 1). Plain scroll maths, so it
@@ -1021,6 +1070,58 @@ function heroIn(){
     renderer.setSize(innerWidth,innerHeight);});
 })();
 
+/* ================= quote drawings ================= */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(svg,tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;};
+  const cl=v=>Math.max(0,Math.min(1,v)),ss=v=>{v=cl(v);return v*v*(3-2*v);};
+  const TREES={                                   /* geometric trees, drawn about their own base */
+    pine:'M0 -64L-12 -32H12Z M0 -46L-16 -14H16Z M0 -14V0',
+    round:'M0 -46A16 16 0 1 1 0 -14A16 16 0 1 1 0 -46Z M0 -14V0 M0 -20V-38 M0 -26L-7 -33 M0 -30L7 -37',
+    leaf:'M0 -50L-11 -31L0 -12L11 -31Z M0 -12V0 M0 -18V-42'};
+  const trees=(svg,list,gy)=>list.map(([k,x,sc])=>{const g=mk(svg,'g',{});mk(g,'path',{class:'t',d:TREES[k]});return {g,x,sc,gy};});
+  const grow=(list,p,a)=>list.forEach((t,i)=>{const k=ss((p-a-i*.03)*6);
+    t.g.setAttribute('transform',`translate(${t.x} ${t.gy}) scale(${t.sc} ${t.sc*k||1e-4})`);t.g.style.opacity=k;});
+  const start=hasFX&&!reduced?0:1;
+
+  /* Fazlur Khan — framed tube, elevation: close-spaced columns rise, each floor's spandrel runs across, then the trees */
+  const A=document.querySelector('.q-khan .qdraw');
+  if(A){
+    const x0=110,x1=290,y0=40,y1=770,NC=16,NF=44,cols=[],flrs=[];
+    for(let i=0;i<=NC;i++){const x=x0+(x1-x0)*i/NC;cols.push(mk(A,'line',{class:(i==0||i==NC)?'o':'c',x1:x,x2:x,y1:y1,y2:y1}));}
+    for(let j=0;j<=NF;j++){const y=y1-(y1-y0)*j/NF;flrs.push(mk(A,'line',{class:j==NF?'o':'f',x1:x0,x2:x0,y1:y,y2:y}));}
+    mk(A,'line',{class:'o',x1:20,x2:380,y1:y1,y2:y1});
+    const tr=trees(A,[['pine',48,1],['round',84,.78],['leaf',316,.9],['pine',348,.72],['round',374,.6]],y1);
+    const draw=p=>{
+      cols.forEach(c=>c.setAttribute('y2',y1-(y1-y0)*Math.min(1,p*1.15)));
+      flrs.forEach((f,j)=>{const t=cl((p*1.15-j/NF)*8);f.setAttribute('x2',x0+(x1-x0)*t);});
+      grow(tr,p,.68);};
+    A.parentNode.__draw=draw;draw(start);
+  }
+
+  /* Mies van der Rohe — glass curtain wall: floor edges bottom-up, mullions run up the face, lobby, trees, one glint */
+  const C=document.querySelector('.q-mies .qdraw');
+  if(C){
+    const defs=mk(C,'defs',{}),lg=mk(defs,'linearGradient',{id:'qglint',x1:0,y1:0,x2:1,y2:0});
+    mk(lg,'stop',{offset:'0','stop-color':'#56C8F0','stop-opacity':0});mk(lg,'stop',{offset:'.5','stop-color':'#56C8F0','stop-opacity':.35});mk(lg,'stop',{offset:'1','stop-color':'#56C8F0','stop-opacity':0});
+    const cp=mk(defs,'clipPath',{id:'qcwclip'});mk(cp,'rect',{x:120,y:60,width:160,height:680});
+    const x0=120,x1=280,y0=60,y1=740,NM=16,NF=38,trans=[],mull=[];
+    for(let j=0;j<=NF;j++){const y=y1-(y1-y0)*j/NF;trans.push(mk(C,'line',{class:j%NF==0?'o':'f',x1:x0,x2:x1,y1:y,y2:y}));}
+    for(let i=0;i<=NM;i++){const x=x0+(x1-x0)*i/NM;mull.push(mk(C,'line',{class:(i==0||i==NM)?'o':'g',x1:x,x2:x,y1:y1,y2:y1}));}
+    const lobby=mk(C,'path',{class:'c',d:'M100 740V706H300V740'});
+    mk(C,'line',{class:'o',x1:20,x2:380,y1:740,y2:740});
+    const gl=mk(C,'g',{'clip-path':'url(#qcwclip)'}),glint=mk(gl,'rect',{class:'glint',x:-200,y:40,width:90,height:760,transform:'skewX(-18)'});
+    const tr=trees(C,[['round',44,.8],['pine',74,.62],['leaf',328,.85],['round',356,.6]],740);
+    const draw=p=>{
+      trans.forEach((t,j)=>t.style.opacity=ss((p*1.25-j/NF)*9)*(j%NF==0?.26:.08));
+      const m=ss((p-.08)*1.5);mull.forEach(l=>l.setAttribute('y2',y1-(y1-y0)*m));
+      lobby.style.opacity=ss((p-.2)*5)*.16;
+      glint.setAttribute('x',-200+ss((p-.72)*3.5)*560);glint.style.opacity=p>.72&&p<.995?.5:0;
+      grow(tr,p,.6);};
+    C.parentNode.__draw=draw;draw(start);
+  }
+})();
+
 /* ================= split helper ================= */
 function splitWords(p){
   const parts=[];
@@ -1048,40 +1149,67 @@ function splitWords(p){
   });
 
   document.querySelectorAll('h2.ch-title').forEach(t=>{
-    gsap.to(t.querySelectorAll('.w'),{y:0,duration:1,ease:'power4.out',stagger:.1,
+    gsap.to(t.querySelectorAll('.w'),{y:0,...MOTION.text,
       scrollTrigger:{trigger:t,start:'top 82%'}});
   });
 
+  /* lazy images and the 3D model cards change the page height after load; re-measure every
+     trigger when that happens, so things below still start at the right spot */
+  if('ResizeObserver' in window){let rt,lastH=0;
+    new ResizeObserver(()=>{const h=document.body.scrollHeight;if(Math.abs(h-lastH)<2)return;lastH=h;
+      clearTimeout(rt);rt=setTimeout(()=>ScrollTrigger.refresh(),250);}).observe(document.body);}
+
+  /* quotes: nothing moves while scrolling — when a quote reaches the middle of the screen,
+     its drawing builds and the lines rise in, once */
   document.querySelectorAll('.quote').forEach(q=>{
-    gsap.to(q.querySelectorAll('.ql span'),{y:0,duration:1.1,ease:'power4.out',stagger:.14,
-      scrollTrigger:{trigger:q,start:'top 68%'}});
-    gsap.to(q.querySelector('.who'),{opacity:1,duration:1,delay:.5,
-      scrollTrigger:{trigger:q,start:'top 68%'}});
+    const play=()=>{
+      gsap.to(q.querySelectorAll('.ql span'),{y:0,...MOTION.text,delay:.15});
+      gsap.to(q.querySelector('.who'),{opacity:1,...MOTION.fade,delay:.8});
+      if(q.__draw&&!reduced){const o={p:0};gsap.to(o,{p:1,duration:2.8,ease:'power2.inOut',onUpdate:()=>q.__draw(o.p)});}
+    };
+    ScrollTrigger.create({trigger:q,start:'center 58%',once:true,onEnter:play});   /* just as it reaches the middle */
   });
 
   /* BIM block: render and model views rise in */
-  gsap.from('.bim>*',{opacity:0,y:50,duration:1,ease:'power3.out',stagger:.14,
+  gsap.from('.bim>*',{opacity:0,y:MOTION.rise,...MOTION.block,
     scrollTrigger:{trigger:'.bim',start:'top 82%'}});
-  /* key numbers count in */
-  gsap.from('.stats>div',{opacity:0,y:30,duration:.8,ease:'power3.out',stagger:.08,
-    scrollTrigger:{trigger:'.stats',start:'top 85%'}});
+  /* key numbers: the tiles rise in while the figures count up to their real values */
+  (function(){
+    const st=document.querySelector('.stats');if(!st)return;
+    const b=st.querySelectorAll('b'),nP=b[0],nS=b[1],nE=b[2],codes=[...b[3].querySelectorAll('i')];
+    const storey=i=>i<=0?'B':i===1?'G':i<21?'G+'+(i-1):'B+G+19';
+    const tile=m=>{const y=Math.floor(m/12),mo=m%12;
+      return y?y+' yr'+(y===1?'':'s')+(mo?' <small>'+mo+' mo'+(mo===1?'':'s')+'</small>':''):mo+' mo'+(mo===1?'':'s');};
+    if(reduced){gsap.from('.stats>div',{opacity:0,duration:.6,scrollTrigger:{trigger:st,start:'top 85%'}});return;}
+    const reset=()=>{nP.textContent='0';nS.textContent='B';nE.innerHTML='0 mos';gsap.set(codes,{opacity:0});};
+    reset();addEventListener('DOMContentLoaded',reset);      /* runs after the live experience figure is filled in */
+    gsap.from('.stats>div',{opacity:0,y:MOTION.rise,...MOTION.block,
+      scrollTrigger:{trigger:st,start:'top 85%',once:true,onEnter:()=>{
+        const o={a:0,b:0,c:0},AK=window.__gtAK||0;
+        gsap.timeline({delay:.15})
+          .to(o,{a:19,duration:1.4,ease:'power3.out',onUpdate:()=>nP.textContent=Math.round(o.a)},0)
+          .to(o,{b:21,duration:1.6,ease:'power2.inOut',onUpdate:()=>nS.textContent=storey(Math.round(o.b))},.1)
+          .to(o,{c:AK,duration:1.5,ease:'power3.out',onUpdate:()=>nE.innerHTML=tile(Math.round(o.c))},.2)
+          .to(codes,{opacity:1,duration:.35,stagger:.25},.4);
+      }}});
+  })();
 
   mm.add('(min-width:821px)',()=>{
     gsap.to('[data-speed="1"]',{y:-90,ease:'none',
       scrollTrigger:{trigger:'#sheets',start:'top bottom',end:'bottom top',scrub:true}});
   });
 
-  gsap.to('.ak-card',{opacity:1,y:0,duration:1,ease:'power3.out',stagger:.14,
+  gsap.to('.ak-card',{opacity:1,y:0,...MOTION.block,
     scrollTrigger:{trigger:'.ak-grid',start:'top 80%'}});
   gsap.to('#etabs .bignum',{yPercent:24,ease:'none',
     scrollTrigger:{trigger:'#etabs',start:'top bottom',end:'bottom top',scrub:true}});
 
   document.querySelectorAll('.xp-row').forEach(r=>{
-    gsap.to(r,{opacity:1,y:0,duration:.9,ease:'power3.out',
+    gsap.to(r,{opacity:1,y:0,duration:MOTION.block.duration,ease:MOTION.block.ease,
       scrollTrigger:{trigger:r,start:'top 86%'}});
   });
 
-  gsap.to('#contact .cta .w',{y:0,duration:1.1,ease:'power4.out',stagger:.12,
+  gsap.to('#contact .cta .w',{y:0,...MOTION.text,
     scrollTrigger:{trigger:'#contact',start:'top 70%'}});
 
   if(!matchMedia('(hover:none)').matches){
