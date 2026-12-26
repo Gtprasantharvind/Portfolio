@@ -57,6 +57,19 @@ section,footer{position:relative;z-index:2}
 .no-fx .ld-hello .w2{opacity:1}
 #loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
 #loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
+/* stage 1 — only the background and "Tap to begin"; the tap unlocks sound for the voice */
+#loader .tag,#loader .bar{transition:opacity .6s}
+#loader.gated .tag,#loader.gated .bar,#loader.gated .ld-hello{opacity:0}
+.ld-gate{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  cursor:pointer!important;font-family:var(--m);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.ld-gate:focus{outline:none}
+.ld-gate:hover .ld-gate-t,.ld-gate:focus-visible .ld-gate-t{color:var(--text)}
+.ld-gate-t{transition:color .3s;padding-left:.34em}
+.ld-pulse{width:11px;height:11px;border-radius:50%;background:var(--accent);animation:ldpulse 1.9s ease-out infinite}
+@keyframes ldpulse{0%{box-shadow:0 0 0 0 rgba(86,200,240,.55)}80%,100%{box-shadow:0 0 0 24px rgba(86,200,240,0)}}
+@media(prefers-reduced-motion:reduce){.ld-pulse{animation:none;box-shadow:0 0 0 6px rgba(86,200,240,.18)}}
+.no-fx .ld-gate{display:none}
+.no-fx #loader.gated .tag,.no-fx #loader.gated .bar,.no-fx #loader.gated .ld-hello{opacity:1}
 
 /* ---------- custom cursor ---------- */
 #cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
@@ -407,13 +420,14 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </head>
 <body>
 
-<div id="loader" aria-label="Loading">
+<div id="loader" class="gated" aria-label="Loading">
   <div class="bar"></div>
   <div class="tag">PORTFOLIO 2026</div>
   <div class="ld-hello">
     <div class="w1"><span>Welcome</span></div>
     <div class="w2">This portfolio site is designed and built by GT Prasanth Arvind</div>
   </div>
+  <button type="button" class="ld-gate"><span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">Tap to begin</span></button>
   <audio id="ld-voice" preload="auto" src="assets/voice/welcome.mp3"></audio>
 </div>
 <canvas id="bgfx"></canvas>
@@ -673,40 +687,42 @@ mqMobile.addEventListener('change', e => {
 (function(){
   const loader=document.getElementById('loader');
   const bar=loader.querySelector('.bar');
-  const voice=document.getElementById('ld-voice');
-  /* the voice reads the welcome screen. Browsers block sound until the visitor interacts,
-     so: try to play straight away; if that's blocked, play on their first click / tap / key
-     while the welcome screen is still up. The screen stays until the voice has finished;
-     with no interaction, the site simply opens silently once loaded. */
-  let ready=false,voiceDone=true,armed=false,finished=false;
-  const tryOpen=()=>{if(ready&&voiceDone)finish();};
+  const voice=document.getElementById('ld-voice'),gate=loader.querySelector('.ld-gate');
+  /* Stage 1: only the background and "Tap to begin". The tap is the click browsers require
+     before sound, so the voice always plays. Stage 2: the welcome screen animates in while
+     the voice reads it. The site opens once the page has loaded, the voice has finished,
+     and the welcome has been on screen long enough to read. */
+  let ready=false,voiceDone=true,begun=!hasFX,finished=false,readTime=!hasFX;
+  const tryOpen=()=>{if(ready&&voiceDone&&begun&&readTime)finish();};
   const speak=()=>{
-    if(!voice||finished||!voiceDone)return Promise.resolve(false);
+    if(!voice)return;
     voiceDone=false;
     let t;const end=()=>{if(voiceDone)return;voiceDone=true;clearTimeout(t);tryOpen();};
     voice.onended=end;voice.onerror=end;t=setTimeout(end,9000);   /* safety net */
-    try{voice.currentTime=0;const pr=voice.play();
-      return pr&&pr.then?pr.then(()=>true,()=>{voiceDone=true;clearTimeout(t);return false;}):Promise.resolve(true);
-    }catch(e){voiceDone=true;clearTimeout(t);return Promise.resolve(false);}
+    try{voice.currentTime=0;const pr=voice.play();if(pr&&pr.catch)pr.catch(end);}catch(e){end();}
   };
-  const onFirst=()=>{disarm();speak();};
-  const disarm=()=>{if(!armed)return;armed=false;['pointerdown','keydown','touchstart'].forEach(ev=>removeEventListener(ev,onFirst,true));};
-  if(hasFX&&voice){
-    speak().then(ok=>{if(ok||finished)return;
-      armed=true;['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,onFirst,true));
-      if(ready)tryOpen();});
-  }
-
-  /* the welcome message plays every visit now — it IS the loading screen, not a once-per-session extra */
-  if(hasFX){
+  function begin(){
+    if(begun)return;begun=true;
+    speak();
+    loader.classList.remove('gated');
+    gsap.to(gate,{opacity:0,duration:.35,onComplete:()=>{gate.style.display='none';}});
     gsap.timeline()
-      .to('.ld-hello .w1 span',{y:0,duration:.85,ease:'power4.out',delay:.1})
-      .to('.ld-hello .w2',{opacity:1,duration:.6},'-=.45')
-      ;
+      .to('.ld-hello .w1 span',{y:0,duration:.85,ease:'power4.out',delay:.15})
+      .to('.ld-hello .w2',{opacity:1,duration:.6},'-=.45');
+    setTimeout(()=>{readTime=true;tryOpen();},2200);   /* time to read it, even if the voice is silent */
   }
+  if(hasFX){
+    gate.textContent='';
+    gate.insertAdjacentHTML('beforeend','<span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">'+
+      (matchMedia('(hover:hover) and (pointer:fine)').matches?'Click to begin':'Tap to begin')+'</span>');
+    gate.addEventListener('click',begin);
+    loader.addEventListener('pointerdown',e=>{if(e.target!==gate&&!gate.contains(e.target))begin();});
+    addEventListener('keydown',e=>{if(!begun&&(e.key==='Enter'||e.key===' ')){e.preventDefault();begin();}});
+    try{gate.focus({preventScroll:true});}catch(e){}
+  }else{loader.classList.remove('gated');}
 
   const imgs=[...document.images].filter(im=>im.getAttribute('src')&&im.loading!=='lazy');
-  let done=0,shown=0,minTimeDone=false;
+  let done=0,shown=0;
   const total=Math.max(imgs.length,1);
   imgs.forEach(im=>{
     if(im.complete)done++;
@@ -714,14 +730,13 @@ mqMobile.addEventListener('change', e => {
   });
   addEventListener('load',()=>{done=total;});
   setTimeout(()=>{done=total;},5000);            // absolute cap — never stuck
-  setTimeout(()=>{minTimeDone=true;},1500);       // keeps the welcome message from flashing by on fast connections
   const iv=setInterval(()=>{
     const target=Math.max(Math.round(done/total*100),Math.min(shown+1,96));
     if(shown<target){shown=Math.min(shown+2,target);bar.style.transform='scaleX('+shown/100+')';}
-    if(shown>=100&&minTimeDone){ready=true;clearInterval(iv);tryOpen();}
+    if(shown>=100){ready=true;clearInterval(iv);tryOpen();}
   },24);
   function finish(){
-    if(finished)return;finished=true;clearInterval(iv);disarm();
+    if(finished)return;finished=true;clearInterval(iv);
     if(hasFX){
       gsap.to('#loader',{yPercent:-100,duration:1,ease:'power4.inOut',delay:reduced?.1:.25,
         onComplete:()=>{loader.style.display='none';heroIn();}});
