@@ -1115,7 +1115,7 @@ function heroIn(){
     const draw=p=>{
       trans.forEach((t,j)=>t.style.opacity=ss((p*1.25-j/NF)*9)*(j%NF==0?.26:.08));
       const m=ss((p-.08)*1.5);mull.forEach(l=>l.setAttribute('y2',y1-(y1-y0)*m));
-      lobby.style.opacity=ss((p-.2)*5)*.16;
+      lobby.style.opacity=ss((p-.2)*5);   /* the lobby canopy reads as a solid, brighter line, as in the mockup */
       /* the band is slanted (skewX -18°), so it must start fully left of the glass at the top
          and finish fully right of it at the bottom: x from -10 to 540 */
       glint.setAttribute('x',-10+ss((p-.62)/.36)*550);glint.style.opacity=p>.62?.5:0;
