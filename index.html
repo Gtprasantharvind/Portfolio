@@ -188,6 +188,16 @@ h2.ch-title .serif{text-transform:none;font-weight:400;color:#9fb6c4}
 
 /* ---------- ETABS ---------- */
 #etabs{padding:16vh 0;position:relative;overflow:hidden}
+/* ---------- ETABS models · live in 3D (Particle Studio cards) ---------- */
+#models3d{padding:16vh 0;position:relative;overflow:hidden;border-top:1px solid var(--line)}
+#models3d .bignum{position:absolute;right:-2vw;top:6vh;font-size:clamp(160px,30vw,420px);font-weight:700;color:transparent;-webkit-text-stroke:1.5px rgba(86,200,240,.14);line-height:.8;pointer-events:none}
+.m3d-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-top:26px}
+.m3d-head p{margin:0;max-width:620px;color:var(--muted)}
+.m3d-play{background:none;color:var(--text);font-family:var(--d);cursor:pointer}
+.m3d-play svg{color:var(--accent)}
+.m3d-play:hover{border-color:var(--accent);color:var(--accent)}
+#ps-models{margin-top:clamp(40px,6vw,64px);--psc-font:var(--d);--psc-mono:var(--m);--psc-accent:var(--accent)}
+body:has(.psc-ov) #cur,body:has(.psc-ov) #cur-ring{opacity:0}
 #etabs .bignum{position:absolute;right:-2vw;top:6vh;font-size:clamp(160px,30vw,420px);font-weight:700;color:transparent;-webkit-text-stroke:1.5px rgba(86,200,240,.14);line-height:.8;pointer-events:none}
 .ak-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,44px);margin-top:44px}
 .ak-card{padding:clamp(24px,3vw,44px);border:1px solid var(--line);border-radius:16px;text-align:center;
@@ -452,7 +462,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
     <a class="chrome" id="contact-link" href="#contact">Let's talk</a>
   </div>
 </div>
-<div class="chrome" id="counter"><b>01</b> / 06</div>
+<div class="chrome" id="counter"><b>01</b> / 07</div>
 
 <!-- HERO -->
 <section id="hero" data-ch="01">
@@ -538,10 +548,34 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   </div>
 </section>
 
-<!-- SHEETS -->
-<section id="sheets" data-ch="04">
+<!-- ETABS MODELS · LIVE IN 3D (Particle Studio) -->
+<section id="models3d" data-ch="04">
+  <div class="bignum">03</div>
   <div class="wrap">
-    <div class="ch-label">03 — Structural Design & Detailing</div>
+    <div class="ch-label">03 — ETABS models · Live in 3D</div>
+    <h2 class="ch-title"><span class="h-line"><span class="w">Built in ETABS,</span></span>
+    <span class="h-line"><span class="w serif">explore in 3D</span></span></h2>
+    <div class="m3d-head">
+      <p>Seven of my ETABS models, drawn as particles from the model itself and coloured storey by storey. Hover a card to watch the building assemble, with the gravity load path running down to the foundation; click it to orbit and explore.</p>
+      <button class="btn btn-line magnet m3d-play" type="button" data-ps-play="ps-models" data-cursor="PLAY"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Play all as one sequence</button>
+    </div>
+    <ps-cards id="ps-models">
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/01-tower-on-podium.pspack.js" data-style="spiral" data-title="Tower on podium" data-cursor="VIEW" aria-label="Open Tower on podium in 3D"><img loading="lazy" src="assets/models-3d/01-tower-on-podium.jpg" alt="Tower on podium"></a>
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/02-tower-on-angled-podium.pspack.js" data-style="swarm" data-title="Tower on angled podium" data-cursor="VIEW" aria-label="Open Tower on angled podium in 3D"><img loading="lazy" src="assets/models-3d/02-tower-on-angled-podium.jpg" alt="Tower on angled podium"></a>
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/03-wide-residential-block.pspack.js" data-style="spiral" data-title="Wide residential block" data-cursor="VIEW" aria-label="Open Wide residential block in 3D"><img loading="lazy" src="assets/models-3d/03-wide-residential-block.jpg" alt="Wide residential block"></a>
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/04-long-bar-block.pspack.js" data-style="swarm" data-title="Long bar block" data-cursor="VIEW" aria-label="Open Long bar block in 3D"><img loading="lazy" src="assets/models-3d/04-long-bar-block.jpg" alt="Long bar block"></a>
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/05-four-block-cluster.pspack.js" data-style="spiral" data-title="Four-block cluster" data-cursor="VIEW" aria-label="Open Four-block cluster in 3D"><img loading="lazy" src="assets/models-3d/05-four-block-cluster.jpg" alt="Four-block cluster"></a>
+      <a class="psc-card" href="#ps-models" data-pack="assets/models-3d/06-tower-on-wide-podium.pspack.js" data-style="swarm" data-title="Tower on wide podium" data-cursor="VIEW" aria-label="Open Tower on wide podium in 3D"><img loading="lazy" src="assets/models-3d/06-tower-on-wide-podium.jpg" alt="Tower on wide podium"></a>
+      <a class="psc-card psc-wide" href="#ps-models" data-pack="assets/models-3d/07-l-shaped-low-rise.pspack.js" data-style="spiral" data-title="L-shaped low-rise" data-cursor="VIEW" aria-label="Open L-shaped low-rise in 3D"><img loading="lazy" src="assets/models-3d/07-l-shaped-low-rise.jpg" alt="L-shaped low-rise"></a>
+    </ps-cards>
+    <script>/* Particle Studio: loads the 3D player when the cards come near */(function(){var g=document.getElementById('ps-models');if(!g)return;var go=function(){if(window.__psCards)return;window.__psCards=1;var s=document.createElement('script');s.src='assets/models-3d/particle-studio-embed.js';s.async=true;document.head.appendChild(s);};if(!('IntersectionObserver' in window))return go();new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go();}},{rootMargin:'900px'}).observe(g);})();</script>
+  </div>
+</section>
+
+<!-- SHEETS -->
+<section id="sheets" data-ch="05">
+  <div class="wrap">
+    <div class="ch-label">04 — Structural Design & Detailing</div>
     <h2 class="ch-title"><span class="h-line"><span class="w">Drawn to</span></span>
     <span class="h-line"><span class="w serif">be built</span></span></h2>
     <p style="color:var(--muted);max-width:640px;margin-top:22px">Complete RCC packages for construction issue — foundation to roof: column schedules, grade beams, lift pits, roof beam and slab detailing, staircase sections. IS 456 · IS 13920 · IS 1893.</p>
@@ -569,9 +603,9 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </section>
 
 <!-- BIM COORDINATION -->
-<section id="bst" data-ch="05">
+<section id="bst" data-ch="06">
   <div class="wrap">
-    <div class="ch-label">04 — BIM Coordination · NOVATR Capstone · 2023</div>
+    <div class="ch-label">05 — BIM Coordination · NOVATR Capstone · 2023</div>
     <h2 class="ch-title"><span class="h-line"><span class="w">Blue Sky</span></span>
     <span class="h-line"><span class="w serif">Tower, Hong Kong</span></span></h2>
     <p style="color:var(--muted);max-width:660px;margin-top:22px">The structure, coordinated in BIM — a 21-floor mixed-use high-rise with the full structural frame authored in Revit at LOD 350 (columns, beams, slabs, core walls), federated with MEP and architecture, 270+ clashes resolved in Navisworks and a 4D sequence linked to the Primavera P6 programme.</p>
@@ -597,9 +631,9 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </section>
 
 <!-- EXPERIENCE -->
-<section id="xp" data-ch="06">
+<section id="xp" data-ch="07">
   <div class="wrap">
-    <div class="ch-label">05 — Experience</div>
+    <div class="ch-label">06 — Experience</div>
     <h2 class="ch-title"><span class="h-line"><span class="w">The road</span></span>
     <span class="h-line"><span class="w serif">so far</span></span></h2>
     <div style="margin-top:40px">
@@ -616,7 +650,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 </section>
 
 <!-- CONTACT -->
-<section id="contact" data-ch="06">
+<section id="contact" data-ch="07">
   <div class="cta">
     <span class="h-line"><span class="w">Let's build</span></span>
     <span class="h-line"><span class="w serif">something extraordinary</span></span>
