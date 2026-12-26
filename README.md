@@ -11,6 +11,7 @@ Structural analysis and design of multi-storey RCC buildings — ETABS, SAFE, IS
 |---|---|
 | `index.html` | The full one-page portfolio — hero, profile, structural analysis & design (AK Consultant towers, key numbers, projects handled), drawing sheets, BIM coordination (Blue Sky Tower), experience, contact. All CSS and JS are inline in this file. |
 | `assets/` | Renders, drawing sheets, ETABS captures, cutaways. |
+| `assets/voice/welcome.mp3` | Welcome greeting played after "Tap to begin" — Google AI Studio (Gemini TTS, voice Algieba, refined-British style prompt) with an original start-up chime and light "AI system" finish. |
 | `assets/vendor/` | Self-hosted three.js r128 and GSAP 3.15.0 + ScrollTrigger — pinned, no third-party CDN at runtime. |
 | `GT_Prasanth_Arvind_CV.pdf` | Downloadable CV (linked from the hero and the contact block). |
 | `GT_Prasanth_Arvind_Portfolio.pdf` | Long-form portfolio PDF (15 pages, structural work first). |
