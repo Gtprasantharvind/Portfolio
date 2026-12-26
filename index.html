@@ -52,8 +52,7 @@ section,footer{position:relative;z-index:2}
 .ld-hello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;pointer-events:none}
 .ld-hello .w1{overflow:hidden;padding-bottom:.04em}
 .ld-hello .w1 span{display:block;font-family:var(--d);font-weight:700;font-size:clamp(58px,12vw,170px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;transform:translateY(110%)}
-.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(16px,2.2vw,24px);color:#9fb6c4;margin-top:16px;opacity:0}
-.ld-hello .ld-credit{font-family:var(--m);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:26px;opacity:0}
+.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(17px,2.2vw,24px);line-height:1.45;color:#9fb6c4;margin-top:18px;max-width:30ch;text-wrap:balance;opacity:0}
 .ld-enter{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:44px;pointer-events:auto;opacity:0}
 .ld-enter[hidden]{display:none}
 #loader,#loader *{cursor:auto}
@@ -64,7 +63,7 @@ section,footer{position:relative;z-index:2}
 .ld-btn.primary:hover{background:rgba(86,200,240,.16)}
 #loader.speaking .ld-btn{opacity:.35;pointer-events:none}
 .no-fx .ld-hello .w1 span{transform:none}
-.no-fx .ld-hello .w2,.no-fx .ld-hello .ld-credit{opacity:1}
+.no-fx .ld-hello .w2{opacity:1}
 #loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
 #loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
 
@@ -363,7 +362,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 
   /* preloader — the welcome screen on a phone */
   #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
-  .ld-hello .ld-credit{font-size:9.5px;letter-spacing:.16em;margin-top:18px}
   .ld-enter{flex-direction:column;align-items:stretch;width:min(300px,86vw);margin-top:36px}
   .ld-btn{font-size:10.5px}
 
@@ -425,8 +423,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   <div class="tag">PORTFOLIO 2026</div>
   <div class="ld-hello">
     <div class="w1"><span>Welcome</span></div>
-    <div class="w2">to the portfolio of GT Prasanth Arvind</div>
-    <div class="ld-credit">Designed &amp; built from scratch</div>
+    <div class="w2">This portfolio site is designed and built by GT Prasanth Arvind</div>
     <div class="ld-enter" hidden>
       <button type="button" class="ld-btn primary" data-sound="1"><i aria-hidden="true">◉</i> Enter with sound</button>
       <button type="button" class="ld-btn" data-sound="0">Enter without sound</button>
@@ -716,7 +713,6 @@ mqMobile.addEventListener('change', e => {
     gsap.timeline()
       .to('.ld-hello .w1 span',{y:0,duration:.85,ease:'power4.out',delay:.1})
       .to('.ld-hello .w2',{opacity:1,duration:.6},'-=.45')
-      .to('.ld-hello .ld-credit',{opacity:1,duration:.6},'-=.35')
       .to('.ld-enter',{opacity:1,duration:.5},'-=.2')
       .call(()=>{const f=loader.querySelector('.ld-btn.primary');try{f.focus({preventScroll:true});}catch(e){}});
   }
