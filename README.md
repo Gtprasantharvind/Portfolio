@@ -10,8 +10,8 @@ Structural analysis and design of multi-storey RCC buildings — ETABS, SAFE, IS
 | Path | What it is |
 |---|---|
 | `index.html` | The full one-page portfolio — hero, profile, structural analysis & design (AK Consultant towers, key numbers, projects handled), drawing sheets, BIM coordination (Blue Sky Tower), experience, contact. All CSS and JS are inline in this file. |
-| `assets/` | Renders, drawing sheets, ETABS captures, cutaways. |
-| `assets/voice/welcome.mp3` | Welcome greeting played after "Tap to begin" — Google AI Studio (Gemini TTS, voice Algieba, refined-British style prompt) with an original start-up chime and light "AI system" finish. |
+| `assets/` | Renders, drawing sheets, ETABS captures, cutaways. `og.jpg` is the link-preview image (1200×630). |
+| `assets/voice/*.mp3` | Six welcome greetings played after "Tap to begin" — Good morning / afternoon / evening, each as "welcome" (first visit) or "welcome again" (back after 6+ hours). Google AI Studio (Gemini TTS, voice Algieba, refined-British style prompt), with an original start-up chime and light "AI system" finish. Word timings for the on-screen sync live in `index.html` (`TIMES`). |
 | `assets/vendor/` | Self-hosted three.js r128 and GSAP 3.15.0 + ScrollTrigger — pinned, no third-party CDN at runtime. |
 | `GT_Prasanth_Arvind_CV.pdf` | Downloadable CV (linked from the hero and the contact block). |
 | `GT_Prasanth_Arvind_Portfolio.pdf` | Long-form portfolio PDF (15 pages, structural work first). |

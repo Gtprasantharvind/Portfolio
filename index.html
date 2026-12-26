@@ -13,7 +13,10 @@ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 <meta name="description" content="Portfolio of GT Prasanth Arvind — Structural Design Engineer. Analysis and design of multi-storey RCC buildings in ETABS and SAFE to IS codes, with BIM coordination.">
 <meta property="og:title" content="GT Prasanth Arvind — Structural Design Engineer">
 <meta property="og:description" content="Analysis and design of multi-storey RCC buildings — ETABS, SAFE, IS 456 / 1893 / 13920 — detailed to construction issue, with BIM coordination.">
-<meta property="og:image" content="https://gtprasantharvind.github.io/Portfolio/assets/og.jpg">
+<meta property="og:image" content="https://gtprasantharvind.github.io/Portfolio/assets/og.jpg?v=2026-12">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GT Prasanth Arvind — Structural Design Engineer, ETABS 3D model">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -51,9 +54,25 @@ section,footer{position:relative;z-index:2}
 #loader{position:fixed;inset:0;z-index:1000;background:#05070a;padding:34px 38px}
 .ld-hello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;pointer-events:none}
 .ld-hello .w1{overflow:hidden;padding-bottom:.04em}
-.ld-hello .w1 span{display:block;font-family:var(--d);font-weight:700;font-size:clamp(58px,12vw,170px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;transform:translateY(110%)}
-.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(17px,2.2vw,24px);line-height:1.45;color:#9fb6c4;margin-top:18px;max-width:30ch;text-wrap:balance;opacity:0}
+.ld-hello .w1 span{display:block;font-family:var(--d);font-weight:700;font-size:clamp(58px,12vw,170px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;transform:translateY(110%);transition:transform .95s cubic-bezier(.16,1,.3,1)}
+.ld-hello .w1.on span{transform:none}
+.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(17px,2.2vw,24px);line-height:1.45;color:#9fb6c4;margin-top:18px;max-width:30ch;text-wrap:balance}
+/* words light up as the voice says them */
+.ld-hello .wd{opacity:.14;transition:opacity .35s ease,color .35s ease}
+.ld-hello .wd.on{opacity:1}
+.ld-hello .wd.nm.on{color:var(--text)}
+.ld-tod{font-family:var(--m);font-size:12px;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.ld-tod.on{opacity:1;transform:none}
+.ld-again{font-family:var(--s);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;font-size:.36em;color:var(--accent);opacity:0;transition:opacity .5s;display:none}
+#loader.is-again .ld-again{display:inline}
+.ld-again.on{opacity:1}
+/* the voice ring: ripples with the voice while it speaks */
+.ld-ring{width:88px;height:88px;margin-bottom:22px;opacity:0;transition:opacity .6s}
+#loader.talking .ld-ring{opacity:1}
+#loader.skip .ld-hello,#loader.skip .ld-gate{display:none}
 .no-fx .ld-hello .w1 span{transform:none}
+.no-fx .ld-hello .wd{opacity:1}
+.no-fx .ld-tod,.no-fx .ld-ring{display:none}
 .no-fx .ld-hello .w2{opacity:1}
 #loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
 #loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
@@ -366,6 +385,8 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 
   /* preloader — the welcome screen on a phone */
   #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
+  .ld-ring{width:68px;height:68px;margin-bottom:16px}
+  .ld-tod{font-size:10.5px;margin-bottom:14px}
 
   /* etabs — keep the decorative numeral behind the cards, not the headline */
   #etabs .bignum{font-size:26vw;top:auto;bottom:3vh;right:-6vw}
@@ -424,11 +445,13 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   <div class="bar"></div>
   <div class="tag">PORTFOLIO 2026</div>
   <div class="ld-hello">
-    <div class="w1"><span>Welcome</span></div>
+    <canvas class="ld-ring" width="200" height="200" aria-hidden="true"></canvas>
+    <div class="ld-tod">Good evening</div>
+    <div class="w1"><span>Welcome<em class="ld-again"> again</em></span></div>
     <div class="w2">This portfolio site is designed and built by GT Prasanth Arvind</div>
   </div>
   <button type="button" class="ld-gate"><span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">Tap to begin</span></button>
-  <audio id="ld-voice" preload="auto" src="assets/voice/welcome.mp3"></audio>
+  <audio id="ld-voice" preload="auto"></audio>
 </div>
 <canvas id="bgfx"></canvas>
 <div id="cur"></div><div id="cur-ring"></div>
@@ -486,7 +509,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
     <div class="ch-label">02 — Structural Analysis &amp; Design · AK Consultant · 2024—now</div>
     <h2 class="ch-title"><span class="h-line"><span class="w">Four towers,</span></span>
     <span class="h-line"><span class="w serif">end to end</span></span></h2>
-    <p style="color:var(--muted);max-width:660px;margin-top:22px">Modeled, analyzed, and detailed end-to-end in ETABS — gravity + seismic, code compliance, schedules for working drawings. IS 456 · IS 13920 · IS 1893 · IS 875 · M30/M40. Identities withheld with the firm's consent.</p>
+    <p style="color:var(--muted);max-width:660px;margin-top:22px">Modeled, analyzed, and detailed end-to-end in ETABS — gravity + seismic, code compliance, schedules for working drawings. IS 456 · IS 13920 · IS 1893 · IS 875 · M30/M40. Tower models are shown without project names, with the firm's consent.</p>
     <div class="stats">
       <div><b>19</b><span>Projects handled</span></div>
       <div><b>B+G+19</b><span>Tallest building</span></div>
@@ -683,35 +706,93 @@ mqMobile.addEventListener('change', e => {
   if(hasFX) ScrollTrigger.refresh();
 });
 
-/* ================= preloader (welcome screen only, guaranteed to finish) ================= */
+/* ================= preloader — welcome screen + greeting voice (guaranteed to finish) ================= */
 (function(){
   const loader=document.getElementById('loader');
   const bar=loader.querySelector('.bar');
   const voice=document.getElementById('ld-voice'),gate=loader.querySelector('.ld-gate');
-  /* Stage 1: only the background and "Tap to begin". The tap is the click browsers require
-     before sound, so the voice always plays. Stage 2: the welcome screen animates in while
-     the voice reads it. The site opens once the page has loaded, the voice has finished,
-     and the welcome has been on screen long enough to read. */
-  let ready=false,voiceDone=true,begun=!hasFX,finished=false,readTime=!hasFX;
-  const tryOpen=()=>{if(ready&&voiceDone&&begun&&readTime)finish();};
-  const speak=()=>{
-    if(!voice)return;
-    voiceDone=false;
-    let t;const end=()=>{if(voiceDone)return;voiceDone=true;clearTimeout(t);tryOpen();};
-    voice.onended=end;voice.onerror=end;t=setTimeout(end,9000);   /* safety net */
-    try{voice.currentTime=0;const pr=voice.play();if(pr&&pr.catch)pr.catch(end);}catch(e){end();}
-  };
+  const hello=loader.querySelector('.ld-hello'),w1=hello.querySelector('.w1'),tod=hello.querySelector('.ld-tod'),
+        again=hello.querySelector('.ld-again'),ring=hello.querySelector('.ld-ring'),w2=hello.querySelector('.w2');
+
+  /* ---- which greeting: visitor's time of day, and whether they're back after a while ---- */
+  const hr=new Date().getHours(),part=hr>=4&&hr<12?'morning':hr>=12&&hr<17?'afternoon':'evening';
+  const NOW=Date.now(),KEY='gt-last-visit',QUICK=30*60e3,AGAIN=6*3600e3;
+  let last=0;try{last=+localStorage.getItem(KEY)||0;localStorage.setItem(KEY,NOW);}catch(e){}
+  const touch=()=>{try{localStorage.setItem(KEY,Date.now());}catch(e){}};
+  addEventListener('pagehide',touch);document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();});
+  const mode=!hasFX?'plain':(last&&NOW-last<QUICK)?'skip':(last&&NOW-last>=AGAIN)?'again':'first';
+  const variant=part+(mode==='again'?'-again':'');
+  /* word timings (seconds into each clip), measured from the recordings */
+  const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"open":8.01},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"open":8.43},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"open":8.65},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"open":8.85},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"open":8.33},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"open":8.59}};
+  const tm=TIMES[variant];
+  tod.textContent='Good '+part;
+  if(mode==='again')loader.classList.add('is-again');
+  if(mode==='first'||mode==='again'){voice.src='assets/voice/'+variant+'.mp3';try{voice.load();}catch(e){}}
+  /* split the line into words so each can light up as it's spoken */
+  const words=w2.textContent.trim().split(/\s+/);
+  w2.setAttribute('aria-label',words.join(' '));
+  w2.innerHTML=words.map((w,i)=>'<span class="wd'+(i>=8?' nm':'')+'">'+w+'</span> ').join('');
+  const wd=[...w2.querySelectorAll('.wd')];
+
+  let ready=false,voiceDone=mode!=='first'&&mode!=='again',begun=mode==='plain'||mode==='skip',finished=false;
+  const tryOpen=()=>{if(ready&&voiceDone&&begun)finish();};
+
+  /* ---- voice ring (Web Audio analyser; falls back to a gentle idle pulse) ---- */
+  let an=null,buf=null,actx=null;
+  function hookAnalyser(){
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      actx=new AC();const src=actx.createMediaElementSource(voice);an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.72;
+      src.connect(an);an.connect(actx.destination);buf=new Uint8Array(an.frequencyBinCount);
+      if(actx.state==='suspended')actx.resume();
+    }catch(e){an=null;}
+  }
+  const rc=ring.getContext('2d');let lvl=0;
+  function drawRing(t){
+    const W=ring.width,C=W/2,R=W*.2;rc.clearRect(0,0,W,W);
+    let amp=0;const bins=48,vals=new Array(bins).fill(0);
+    if(an&&!voice.paused){an.getByteFrequencyData(buf);let sum=0;
+      for(let i=0;i<bins;i++){const v=buf[2+Math.floor(i*(buf.length*.55)/bins)]/255;vals[i]=v;sum+=v;}amp=sum/bins;}
+    else{amp=.08+.05*Math.sin(t/380);for(let i=0;i<bins;i++)vals[i]=amp*(.6+.4*Math.sin(i*.7+t/260));}
+    lvl+=(amp-lvl)*.3;
+    rc.lineCap='round';
+    for(let i=0;i<bins;i++){                     /* radial ticks: the voice's spectrum around the ring */
+      const a=i/bins*Math.PI*2-Math.PI/2,len=4+vals[i]*W*.2*(reduced?.4:1);
+      rc.strokeStyle='rgba(86,200,240,'+(.35+vals[i]*.65)+')';rc.lineWidth=2.2;
+      rc.beginPath();rc.moveTo(C+Math.cos(a)*(R+6),C+Math.sin(a)*(R+6));rc.lineTo(C+Math.cos(a)*(R+6+len),C+Math.sin(a)*(R+6+len));rc.stroke();
+    }
+    rc.strokeStyle='rgba(86,200,240,.95)';rc.lineWidth=2.4;rc.beginPath();rc.arc(C,C,R*(1+lvl*(reduced?.06:.18)),0,Math.PI*2);rc.stroke();
+    rc.fillStyle='rgba(86,200,240,'+(.12+lvl*.5)+')';rc.beginPath();rc.arc(C,C,R*.55*(1+lvl*.3),0,Math.PI*2);rc.fill();
+  }
+
+  /* ---- the greeting, driven by the voice's own clock (or a timer if sound can't play) ---- */
+  let t0=0,openAt=tm?tm.open:2.2;
+  const on=(el)=>{if(el&&!el.classList.contains('on'))el.classList.add('on');};
+  function tick(now){
+    if(finished&&loader.style.display==='none')return;
+    requestAnimationFrame(tick);
+    const t=(voice&&!voice.paused&&voice.currentTime>0)?voice.currentTime:(now-t0)/1000;
+    if(tm){
+      if(t>=.9)on(tod);
+      if(t>=tm.welcome-.12)on(w1);
+      if(tm.again!=null&&t>=tm.again-.08)on(again);
+      tm.words.forEach((s,i)=>{if(t>=s-.06)on(wd[i]);});
+    }
+    if(!voiceDone&&t>=openAt){voiceDone=true;tryOpen();}      /* open as the last word is spoken */
+    drawRing(now);
+  }
   function begin(){
     if(begun)return;begun=true;
-    speak();
-    loader.classList.remove('gated');
+    hookAnalyser();
+    try{voice.currentTime=0;const pr=voice.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
+    voice.onerror=()=>{};
+    loader.classList.remove('gated');loader.classList.add('talking');
     gsap.to(gate,{opacity:0,duration:.35,onComplete:()=>{gate.style.display='none';}});
-    gsap.timeline()
-      .to('.ld-hello .w1 span',{y:0,duration:.85,ease:'power4.out',delay:.15})
-      .to('.ld-hello .w2',{opacity:1,duration:.6},'-=.45');
-    setTimeout(()=>{readTime=true;tryOpen();},2200);   /* time to read it, even if the voice is silent */
+    t0=performance.now();requestAnimationFrame(tick);
+    setTimeout(()=>{if(!voiceDone){voiceDone=true;tryOpen();}},12000);   /* safety net */
   }
-  if(hasFX){
+  if(mode==='skip'){loader.classList.remove('gated');loader.classList.add('skip');}
+  else if(mode==='plain'){loader.classList.remove('gated');}
+  else{
     gate.textContent='';
     gate.insertAdjacentHTML('beforeend','<span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">'+
       (matchMedia('(hover:hover) and (pointer:fine)').matches?'Click to begin':'Tap to begin')+'</span>');
@@ -719,7 +800,7 @@ mqMobile.addEventListener('change', e => {
     loader.addEventListener('pointerdown',e=>{if(e.target!==gate&&!gate.contains(e.target))begin();});
     addEventListener('keydown',e=>{if(!begun&&(e.key==='Enter'||e.key===' ')){e.preventDefault();begin();}});
     try{gate.focus({preventScroll:true});}catch(e){}
-  }else{loader.classList.remove('gated');}
+  }
 
   const imgs=[...document.images].filter(im=>im.getAttribute('src')&&im.loading!=='lazy');
   let done=0,shown=0;
@@ -738,7 +819,7 @@ mqMobile.addEventListener('change', e => {
   function finish(){
     if(finished)return;finished=true;clearInterval(iv);
     if(hasFX){
-      gsap.to('#loader',{yPercent:-100,duration:1,ease:'power4.inOut',delay:reduced?.1:.25,
+      gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:mode==='skip'?0:.05,
         onComplete:()=>{loader.style.display='none';heroIn();}});
     }else{
       loader.style.transition='transform .7s ease, opacity .7s ease';
