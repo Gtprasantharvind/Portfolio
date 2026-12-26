@@ -1110,13 +1110,15 @@ function heroIn(){
     for(let i=0;i<=NM;i++){const x=x0+(x1-x0)*i/NM;mull.push(mk(C,'line',{class:(i==0||i==NM)?'o':'g',x1:x,x2:x,y1:y1,y2:y1}));}
     const lobby=mk(C,'path',{class:'c',d:'M100 740V706H300V740'});
     mk(C,'line',{class:'o',x1:20,x2:380,y1:740,y2:740});
-    const gl=mk(C,'g',{'clip-path':'url(#qcwclip)'}),glint=mk(gl,'rect',{class:'glint',x:-200,y:40,width:90,height:760,transform:'skewX(-18)'});
+    const gl=mk(C,'g',{'clip-path':'url(#qcwclip)'}),glint=mk(gl,'rect',{class:'glint',x:-10,y:40,width:90,height:760,transform:'skewX(-18)'});
     const tr=trees(C,[['round',44,.8],['pine',74,.62],['leaf',328,.85],['round',356,.6]],740);
     const draw=p=>{
       trans.forEach((t,j)=>t.style.opacity=ss((p*1.25-j/NF)*9)*(j%NF==0?.26:.08));
       const m=ss((p-.08)*1.5);mull.forEach(l=>l.setAttribute('y2',y1-(y1-y0)*m));
       lobby.style.opacity=ss((p-.2)*5)*.16;
-      glint.setAttribute('x',-200+ss((p-.72)*3.5)*560);glint.style.opacity=p>.72&&p<.995?.5:0;
+      /* the band is slanted (skewX -18°), so it must start fully left of the glass at the top
+         and finish fully right of it at the bottom: x from -10 to 540 */
+      glint.setAttribute('x',-10+ss((p-.62)/.36)*550);glint.style.opacity=p>.62?.5:0;
       grow(tr,p,.6);};
     C.parentNode.__draw=draw;draw(start);
   }
