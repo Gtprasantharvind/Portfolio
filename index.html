@@ -75,7 +75,11 @@ section,footer{position:relative;z-index:2}
 .ld-hello .w1{overflow:hidden;padding-bottom:.04em}
 .ld-hello .w1 span{display:block;font-family:var(--d);font-weight:700;font-size:clamp(58px,12vw,170px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;transform:translateY(110%);transition:transform .95s cubic-bezier(.16,1,.3,1)}
 .ld-hello .w1.on span{transform:none}
-.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(17px,2.2vw,24px);line-height:1.45;color:#9fb6c4;margin-top:18px;max-width:30ch;text-wrap:balance}
+.ld-hello .w2{font-family:var(--s);font-style:italic;font-size:clamp(17px,2.2vw,24px);line-height:1.45;color:#9fb6c4;margin-top:18px;display:grid;justify-items:center}
+/* the sentences take turns in the same place, so nothing above them moves */
+.ld-hello .ln{grid-area:1/1;max-width:30ch;text-wrap:balance;opacity:0;transition:opacity .35s ease}
+.ld-hello .ln+.ln{max-width:40ch}
+.ld-hello .ln.on{opacity:1}
 /* words light up as the voice says them */
 .ld-hello .wd{opacity:.14;transition:opacity .35s ease,color .35s ease}
 .ld-hello .wd.on{opacity:1}
@@ -112,12 +116,6 @@ section,footer{position:relative;z-index:2}
 .ld-b:focus-visible i{outline:2px solid var(--accent);outline-offset:5px}
 @keyframes ldpulse{0%{box-shadow:0 0 0 0 rgba(86,200,240,.38)}80%,100%{box-shadow:0 0 0 22px rgba(86,200,240,0)}}
 @media(prefers-reduced-motion:reduce){.ld-b.on-voice i{animation:none}}
-/* the line spoken as the home page opens */
-#life-line{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,10px);width:max-content;max-width:92vw;
-  font-family:var(--s);font-style:italic;font-size:clamp(16px,1.25vw,20px);line-height:1.35;color:#cfe4ee;text-align:center;text-wrap:balance;
-  text-shadow:0 0 10px #05070a,0 0 4px #05070a,0 0 18px #05070a;
-  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,transform .8s ease,visibility 0s .8s}
-#life-line.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .8s ease,transform .8s ease}
 .no-fx .ld-gate{display:none}
 .no-fx #loader.gated .tag,.no-fx #loader.gated .bar,.no-fx #loader.gated .ld-hello{opacity:1}
 
@@ -483,7 +481,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
   .ld-ring{width:68px;height:68px;margin-bottom:16px}
   .ld-b i{width:84px;height:84px}
-  #life-line{bottom:calc(12px + env(safe-area-inset-bottom));max-width:min(88vw,320px)}
   .ld-tod{font-size:10.5px;margin-bottom:14px}
 
   /* etabs — keep the decorative numeral behind the cards, not the headline */
@@ -509,7 +506,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .hero-row{margin-top:14px;padding-top:12px;gap:14px}
   .hero-row p{font-size:13px}
   .btn{padding:11px 20px}
-  #life-line{top:70px;bottom:auto;max-width:92vw}
   #scroll-cue,#counter{display:none}   /* no room beside the text on a short screen */
   .quote{padding:60px 24px}
 }
@@ -563,7 +559,6 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
   </div>
   <audio id="ld-voice" preload="auto"></audio>
 </div>
-<div id="life-line" role="status"></div>
 <canvas id="bgfx"></canvas>
 <div id="cur"></div><div id="cur-ring"></div>
 <div id="progress"></div>
@@ -848,17 +843,21 @@ mqMobile.addEventListener('change', e => {
   window.__gtBuild=(mode==='first'&&!last&&!reduced);   /* the hero tower rises floor by floor only on the very first visit */
   const variant=part+(mode==='again'?'-again':'');
   /* word timings (seconds into each clip), measured from the recordings */
-  const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"open":8.01,"line":[9.03,12.96]},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"open":8.43,"line":[9.56,13.49]},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"open":8.65,"line":[9.79,13.72]},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"open":8.85,"line":[9.91,13.07]},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"open":8.33,"line":[9.44,12.61]},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"open":8.59,"line":[9.71,12.88]}};
-  const tm=TIMES[variant];   /* line: when the last sentence starts and ends, while the home page opens */
-  const lifeEl=document.getElementById('life-line'),LIFE=mode==='again'?'Take your time. There’s always something new in the city.':'Take your time. There’s a small animated city to discover along the way.';
+  const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"lines":[[12.83,9.03,9.21,9.35,10.19,10.33,10.45,10.67,11.13,11.51,11.75,12.11,12.41,12.57],[17.01,13.33,13.63,13.75,13.91,14.95,15.13,15.33,15.59,15.71,16.01,16.53]]},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"lines":[[13.36,9.56,9.74,9.88,10.72,10.86,10.98,11.2,11.66,12.04,12.28,12.64,12.94,13.1],[17.54,13.86,14.16,14.28,14.44,15.48,15.66,15.86,16.12,16.24,16.54,17.06]]},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"lines":[[13.59,9.79,9.97,10.11,10.95,11.09,11.21,11.43,11.89,12.27,12.51,12.87,13.17,13.33],[17.77,14.09,14.39,14.51,14.67,15.71,15.89,16.09,16.35,16.47,16.77,17.29]]},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"lines":[[12.93,9.91,10.11,10.23,10.89,11.33,11.65,12.01,12.33,12.53,12.63]]},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"lines":[[12.47,9.44,9.64,9.76,10.42,10.86,11.18,11.54,11.86,12.06,12.16]]},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"lines":[[12.74,9.71,9.91,10.03,10.69,11.13,11.45,11.81,12.13,12.33,12.43]]}};
+  const tm=TIMES[variant];
+  /* after the greeting: the line about the city, then - on phones and tablets, with "Welcome" only - the tip about a bigger screen.
+     tm.lines: when each of them ends, then when each word is spoken */
+  const tip=mode==='first'&&matchMedia('(hover:none)').matches;
+  const LINES=[mode==='again'?'Take your time. There’s always something new in the city.':'Take your time. There’s a small animated city to discover along the way.'].concat(tip?['For the best experience, open this on a laptop or desktop.']:[]);
+  const spoken=tm.lines.slice(0,LINES.length);
   tod.textContent='Good '+part;
   if(mode==='again')loader.classList.add('is-again');
-  if(mode==='first'||mode==='again'){voice.src='assets/voice/'+variant+'.mp3?v=2';try{voice.load();}catch(e){}}
+  if(mode==='first'||mode==='again'){voice.src='assets/voice/'+variant+'.mp3?v=3';try{voice.load();}catch(e){}}
   /* split the line into words so each can light up as it's spoken */
   const words=w2.textContent.trim().split(/\s+/);
-  w2.setAttribute('aria-label',words.join(' '));
-  w2.innerHTML=words.map((w,i)=>'<span class="wd'+(i>=8?' nm':'')+'">'+w+'</span> ').join('');
-  const wd=[...w2.querySelectorAll('.wd')];
+  const spans=(L,name)=>L.map((w,i)=>'<span class="wd'+(name&&i>=8?' nm':'')+'">'+w+'</span> ').join('');
+  w2.innerHTML='<div class="ln on">'+spans(words,true)+'</div>'+(mode==='plain'?'':LINES.map(x=>'<div class="ln">'+spans(x.split(' '))+'</div>').join(''));
+  const lns=[...w2.children],wds=lns.map(l=>[...l.querySelectorAll('.wd')]);
 
   /* the page behind the welcome screen stays still until it opens */
   const hold=e=>{if(e.ctrlKey||e.metaKey)return;   /* zooming still works */
@@ -899,7 +898,7 @@ mqMobile.addEventListener('change', e => {
   }
 
   /* ---- the greeting, driven by the voice's own clock (or a timer if sound can't play) ---- */
-  let t0=0,tb=0,openAt=tm?tm.open:2.2;
+  let t0=0,tb=0,openAt=spoken[spoken.length-1][0]+.15;
   const on=(el)=>{if(el&&!el.classList.contains('on'))el.classList.add('on');};
   /* seconds into the greeting; if the voice is still arriving, wait for it a moment, then carry on without it */
   function clock(now){
@@ -918,9 +917,11 @@ mqMobile.addEventListener('change', e => {
       if(t>=.9)on(tod);
       if(t>=tm.welcome-.12)on(w1);
       if(tm.again!=null&&t>=tm.again-.08)on(again);
-      tm.words.forEach((s,i)=>{if(t>=s-.06)on(wd[i]);});
+      tm.words.forEach((s,i)=>{if(t>=s-.06)on(wds[0][i]);});
+      spoken.forEach(([,...W],k)=>{if(t>=W[0]-.3)lns.forEach((l,i)=>l.classList.toggle('on',i===k+1));   /* the next sentence takes the place of the last one */
+        W.forEach((s,i)=>{if(t>=s-.06)on(wds[k+1][i]);});});
     }
-    if(!voiceDone&&t>=openAt){voiceDone=true;tryOpen();}      /* open as the last word is spoken */
+    if(!voiceDone&&t>=openAt){voiceDone=true;if(withVoice&&!tip)hush();tryOpen();}      /* open when the last word has been spoken */
     drawRing(now);
   }
   function begin(sound){
@@ -931,30 +932,12 @@ mqMobile.addEventListener('change', e => {
     gsap.to(gate,{opacity:0,duration:.35,onComplete:()=>{gate.style.display='none';}});
     gate.style.pointerEvents='none';
     t0=tb=performance.now();requestAnimationFrame(tick);
-    setTimeout(()=>{if(!voiceDone){voiceDone=true;tryOpen();}},14000);   /* safety net */
+    setTimeout(()=>{if(!voiceDone){voiceDone=true;tryOpen();}},openAt*1000+5000);   /* safety net */
   }
-  /* the last sentence, spoken while the home page opens, with the same words at the bottom of the page.
-     Scrolling on fades both out softly */
-  function lifeLine(){
-    const cue=document.getElementById('scroll-cue');let shown=false,off=false;
-    if(cue)cue.style.transition='opacity .6s';
-    const end=()=>{off=true;lifeEl.classList.remove('on');if(cue)cue.style.opacity='';};
-    (function step(now){
-      if(off)return;
-      const t=clock(now);
-      if(!shown&&t>=tm.line[0]-.15&&pageOpen){shown=true;lifeEl.textContent=LIFE;lifeEl.classList.add('on');if(cue)cue.style.opacity='0';}
-      if(scrollY>innerHeight*.3){
-        end();
-        if(withVoice&&!voice.paused){
-          if(vol){const n=actx.currentTime;vol.gain.setValueAtTime(vol.gain.value,n);vol.gain.linearRampToValueAtTime(0,n+.9);}
-          else{const f=setInterval(()=>{voice.volume=Math.max(0,voice.volume-.05);},45);setTimeout(()=>clearInterval(f),950);}
-          setTimeout(()=>voice.pause(),1000);
-        }
-        return;
-      }
-      if(t>=tm.line[1]+2.6)return end();
-      requestAnimationFrame(step);
-    })(performance.now());
+  /* the first-visit recordings end with the tip for phones: on a computer the voice stops before it */
+  function hush(){
+    if(vol){const n=actx.currentTime;vol.gain.setValueAtTime(1,n);vol.gain.linearRampToValueAtTime(0,n+.15);}
+    setTimeout(()=>voice.pause(),vol?170:0);
   }
   if(mode==='plain')loader.classList.remove('gated');
   else{
@@ -983,7 +966,6 @@ mqMobile.addEventListener('change', e => {
   function finish(){
     if(finished)return;finished=true;clearInterval(iv);release();
     if(hasFX){
-      lifeLine();
       gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:.05,
         onComplete:()=>{loader.style.display='none';heroIn();}});
     }else{
