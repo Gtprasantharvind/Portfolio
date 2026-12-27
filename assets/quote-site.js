@@ -25,7 +25,7 @@ const RATE=1.518,REAL=.05;                              /* cycles per second: ti
 const rate=t=>t<.8?.02:t<1.3?RATE*(t-.8)*2:t<13?RATE:t<17?RATE*Math.pow(REAL/RATE,(t-13)/4):REAL;
 
 function scene(base,live,ext,side,words=[234,576]){
-  const phone=innerWidth<821,xL=ext[0],xR=ext[1],A='#56C8F0';
+  const phone=innerWidth<821,xL=ext[0],xR=ext[1],A='#56C8F0',clear=side||words[1]<60;   /* clear: no words in front of the building */
   const ln=(p,d,o=.5,w=1,fill='none')=>mk(p,'path',{d,style:`stroke:${A};stroke-opacity:${o};stroke-width:${w};fill:${fill};stroke-linecap:round;stroke-linejoin:round`});
   const op=(e,v)=>{v=Math.round(v*50)/50;if(e.__o!==v){e.__o=v;e.style.opacity=v;}};
   const setD=(e,d)=>{if(e.__d!==d){e.__d=d;e.setAttribute('d',d);}};
@@ -34,7 +34,7 @@ function scene(base,live,ext,side,words=[234,576]){
   /* ---------- strokes that go soft behind the words ---------- */
   const defs=mk(base,'defs',{});
   const grad=(n,o)=>{const g=mk(defs,'linearGradient',{id:'sq'+n,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:0,y2:800});
-    (side?[[0,1],[1,1]]:phone?[[0,1],[.31,1],[.37,.27],[.72,.27],[.78,1],[1,1]]:[[0,1],[.35,1],[.42,.42],[.67,.42],[.73,1],[1,1]]).forEach(([a,k])=>mk(g,'stop',{offset:a,'stop-color':A,'stop-opacity':o*k}));return `url(#sq${n})`;};
+    (clear?[[0,1],[1,1]]:phone?[[0,1],[.31,1],[.37,.27],[.72,.27],[.78,1],[1,1]]:[[0,1],[.35,1],[.42,.42],[.67,.42],[.73,1],[1,1]]).forEach(([a,k])=>mk(g,'stop',{offset:a,'stop-color':A,'stop-opacity':o*k}));return `url(#sq${n})`;};
   const B=side?1.2:1,S={col:grad('c',.32*B),beam:grad('b',.22*B),slab:grad('s',.44*B),brace:grad('x',.86*B),cage:grad('g',.5*B),form:grad('f',.34*B),wall:grad('w',.28*B),thin:grad('t',.2*B)};
   const gl=(p,s,w,fill='none')=>mk(p,'path',{style:`stroke:${s};stroke-width:${w};fill:${fill};stroke-linejoin:round`});
 
@@ -520,7 +520,7 @@ function scene(base,live,ext,side,words=[234,576]){
   /* what is far stays quiet, what matters is strong */
   [...yard.children].forEach(e=>{const d=e.getAttribute('d')||'';if(e.tagName==='path'&&!d.startsWith('M520')&&!d.startsWith('M530'))e.style.strokeOpacity=n2(+e.style.strokeOpacity*.74);});
   crane.querySelectorAll('path').forEach(e=>{e.style.strokeOpacity=n2(Math.min(.95,+e.style.strokeOpacity*1.4));});
-  if(!side){const g=mk(defs,'linearGradient',{id:'veil',x1:0,y1:0,x2:0,y2:1});[[0,0],[.09,.6],[.9,.6],[1,0]].forEach(([a,q])=>mk(g,'stop',{offset:a,'stop-color':'#07090d','stop-opacity':q}));
+  if(!clear){const g=mk(defs,'linearGradient',{id:'veil',x1:0,y1:0,x2:0,y2:1});[[0,0],[.09,.6],[.9,.6],[1,0]].forEach(([a,q])=>mk(g,'stop',{offset:a,'stop-color':'#07090d','stop-opacity':q}));
     mk(live,'rect',{x:n2(xL-120),y:n2(words[0]),width:n2(xR-xL+240),height:n2(words[1]-words[0]),style:'fill:url(#veil);stroke:none'});}
   /* back to front: what stands on the floors, back row, inner columns, front row, outer columns, lift cage, braces, then the pipe and the trucks */
   [dog.g,menB,gIn,gT,men,gOut,cageF,gX,gFly].forEach(e=>live.insertBefore(e,pipeO));

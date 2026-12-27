@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 /* every load / refresh starts at the top: stop the browser restoring the old scroll
    position, and drop any #section left in the address bar from an earlier click */
-try{var lv=+localStorage.getItem('gt-last-visit');if(lv&&Date.now()-lv<2*3600e3)document.documentElement.classList.add('ld-quick');}catch(e){}
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 </script>
@@ -69,8 +68,8 @@ section,footer{position:relative;z-index:2}
 @media(hover:hover){body,a,.tile{cursor:none}}
 
 /* ---------- preloader ---------- */
-/* the welcome screen IS the loading screen: it shows every visit while assets finish loading,
-   then lifts away into the hero — no separate technical loading animation behind it */
+/* the welcome screen IS the loading screen: it shows on every visit and refresh while assets finish
+   loading, then lifts away into the hero */
 #loader{position:fixed;inset:0;z-index:1000;background:#05070a;padding:34px 38px}
 .ld-hello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;pointer-events:none}
 .ld-hello .w1{overflow:hidden;padding-bottom:.04em}
@@ -89,44 +88,36 @@ section,footer{position:relative;z-index:2}
 /* the voice ring: ripples with the voice while it speaks */
 .ld-ring{width:88px;height:88px;margin-bottom:22px;opacity:0;transition:opacity .6s}
 #loader.talking .ld-ring{opacity:1}
-#loader.skip .ld-hello,#loader.skip .ld-gate{display:none}
-/* on a quick refresh: the design-run loader — a B+G+19 frame built storey by storey while the steps tick off */
-.ld-run{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:clamp(36px,7vw,110px);padding:34px 38px}
-#loader.skip .ld-run,.ld-quick #loader .ld-run{display:flex}
-.ld-quick #loader .ld-hello,.ld-quick #loader .ld-gate{display:none}
-#ld-frame{height:min(64vh,520px);width:auto;overflow:visible}
-#ld-frame line{stroke:var(--accent);stroke-linecap:round}
-#ld-frame .col{stroke-width:1.6}
-#ld-frame .bm{stroke-width:1.2;opacity:.75}
-#ld-frame .gnd{stroke:#3a4652;stroke-width:1}
-#ld-frame .lvl{font:9px var(--m);fill:#56656f;letter-spacing:.1em}
-.ld-side{max-width:360px}
-.ld-pct{font-family:var(--d);font-weight:700;font-size:clamp(64px,9vw,128px);line-height:.85;color:var(--text);letter-spacing:-.02em}
-.ld-pct small{font-size:.32em;color:var(--muted);font-weight:500;margin-left:6px}
-.ld-storey{font-family:var(--m);font-size:11px;letter-spacing:.22em;color:var(--accent);margin:14px 0 22px;text-transform:uppercase}
-.ld-log{list-style:none;font-family:var(--m);font-size:11.5px;letter-spacing:.06em;line-height:2.15;color:#45525d}
-.ld-log li{display:flex;gap:12px;transition:color .25s}
-.ld-log li::before{content:'·';width:12px;color:#45525d}
-.ld-log li.run{color:#cfd8de}.ld-log li.run::before{content:'›';color:var(--accent)}
-.ld-log li.ok{color:#8b98a5}.ld-log li.ok::before{content:'✓';color:var(--accent)}
-.ld-log li.fin{color:var(--text)}
 .no-fx .ld-hello .w1 span{transform:none}
 .no-fx .ld-hello .wd{opacity:1}
 .no-fx .ld-tod,.no-fx .ld-ring{display:none}
 .no-fx .ld-hello .w2{opacity:1}
 #loader .bar{position:absolute;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--accent)}
 #loader .tag{position:absolute;top:30px;left:38px;font-family:var(--m);font-size:11px;letter-spacing:.3em;color:var(--muted)}
-/* stage 1 — only the background and "Tap to begin"; the tap unlocks sound for the voice */
+/* stage 1 — only the background and two buttons, Voice and Mute; the click unlocks sound for the voice */
 #loader .tag,#loader .bar{transition:opacity .6s}
+#loader.gated{cursor:default}
 #loader.gated .tag,#loader.gated .bar,#loader.gated .ld-hello{opacity:0}
-.ld-gate{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-  cursor:pointer!important;font-family:var(--m);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);-webkit-tap-highlight-color:transparent}
-.ld-gate:focus{outline:none}
-.ld-gate:hover .ld-gate-t,.ld-gate:focus-visible .ld-gate-t{color:var(--text)}
-.ld-gate-t{transition:color .25s;padding-left:.34em}
-.ld-pulse{width:11px;height:11px;border-radius:50%;background:var(--accent);animation:ldpulse 1.9s ease-out infinite}
-@keyframes ldpulse{0%{box-shadow:0 0 0 0 rgba(86,200,240,.55)}80%,100%{box-shadow:0 0 0 24px rgba(86,200,240,0)}}
-@media(prefers-reduced-motion:reduce){.ld-pulse{animation:none;box-shadow:0 0 0 6px rgba(86,200,240,.18)}}
+.ld-gate{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(34px,5vw,64px)}
+.ld-b{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px;border:0;background:transparent;color:var(--muted);cursor:pointer!important;
+  font-family:var(--m);font-size:12px;letter-spacing:.3em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .25s}
+.ld-b i{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:1px solid rgba(139,152,165,.38);transition:border-color .25s,background .25s,color .25s}
+.ld-b svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ld-b span{padding-left:.3em}
+.ld-b.on-voice i{border-color:var(--accent);color:var(--accent);background:rgba(86,200,240,.07);animation:ldpulse 2.2s ease-out infinite}
+.ld-b.on-voice{color:var(--text)}
+.ld-b:hover,.ld-b:focus-visible{color:var(--text)}
+.ld-b:hover i,.ld-b:focus-visible i{border-color:var(--accent);background:rgba(86,200,240,.16)}
+.ld-b:focus{outline:none}
+.ld-b:focus-visible i{outline:2px solid var(--accent);outline-offset:5px}
+@keyframes ldpulse{0%{box-shadow:0 0 0 0 rgba(86,200,240,.38)}80%,100%{box-shadow:0 0 0 22px rgba(86,200,240,0)}}
+@media(prefers-reduced-motion:reduce){.ld-b.on-voice i{animation:none}}
+/* the line spoken as the home page opens */
+#life-line{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,10px);width:max-content;max-width:92vw;
+  font-family:var(--s);font-style:italic;font-size:clamp(16px,1.25vw,20px);line-height:1.35;color:#cfe4ee;text-align:center;text-wrap:balance;
+  text-shadow:0 0 10px #05070a,0 0 4px #05070a,0 0 18px #05070a;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,transform .8s ease,visibility 0s .8s}
+#life-line.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .8s ease,transform .8s ease}
 .no-fx .ld-gate{display:none}
 .no-fx #loader.gated .tag,.no-fx #loader.gated .bar,.no-fx #loader.gated .ld-hello{opacity:1}
 
@@ -390,6 +381,17 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .quote.q-mies .qdraw{height:87%;top:55.4%}
 }
 
+/* phones and upright tablets: the words stand at the top and the building below them, so nothing moves behind the words.
+   The size and place of the drawing follow the height of the words (see "quote drawings" in the script) */
+@media(max-aspect-ratio:109/100){
+  .quote.q-khan,.quote.q-mies{justify-content:flex-start;padding:calc(clamp(76px,9.4svh,128px) + env(safe-area-inset-top)) 20px 0}
+  .quote.q-khan .ql span,.quote.q-mies .ql span{font-size:clamp(15px,4.6vw,32px);line-height:1.38;max-width:none;white-space:nowrap}
+  .q-khan .ql.st{display:none}.q-khan .ql.sd{display:block}
+  .quote.q-khan .who,.quote.q-mies .who{margin-top:clamp(12px,1.6svh,20px);font-size:clamp(8.6px,2.6vw,13px);letter-spacing:.16em;white-space:nowrap}
+  .quote.q-khan .who .role,.quote.q-mies .who .role{display:inline;margin:0}
+  .quote.q-khan .who .role::before,.quote.q-mies .who .role::before{content:' · '}
+}
+
 /* ---------- no-fx fallback: content fully visible if animation libs unavailable ---------- */
 .no-fx h1 .w,.no-fx .ch-title .w,.no-fx #contact .cta .w{transform:none!important}
 .no-fx .hero-serif,.no-fx .hero-row,.no-fx .quote .who,.no-fx .ak-card,.no-fx .xp-row{opacity:1!important;transform:none!important}
@@ -477,13 +479,8 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   /* preloader — the welcome screen on a phone */
   #loader .tag{top:calc(18px + env(safe-area-inset-top));left:20px;font-size:9px;letter-spacing:.22em}
   .ld-ring{width:68px;height:68px;margin-bottom:16px}
-  .ld-run{flex-direction:column;gap:22px;padding:60px 24px calc(26px + env(safe-area-inset-bottom))}
-  #ld-frame{height:36vh}
-  .ld-side{width:100%;max-width:300px}
-  .ld-pct{font-size:16vw}
-  .ld-storey{font-size:9.5px;margin:10px 0 14px}
-  .ld-log{font-size:10.5px;line-height:1.95}
-  .ld-log li{white-space:nowrap}
+  .ld-b i{width:84px;height:84px}
+  #life-line{bottom:calc(12px + env(safe-area-inset-bottom));max-width:min(88vw,320px)}
   .ld-tod{font-size:10.5px;margin-bottom:14px}
 
   /* etabs — keep the decorative numeral behind the cards, not the headline */
@@ -509,6 +506,7 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .hero-row{margin-top:14px;padding-top:12px;gap:14px}
   .hero-row p{font-size:13px}
   .btn{padding:11px 20px}
+  #life-line{top:70px;bottom:auto;max-width:92vw}
   #scroll-cue,#counter{display:none}   /* no room beside the text on a short screen */
   .quote{padding:60px 24px}
 }
@@ -547,7 +545,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 </head>
 <body>
 
-<div id="loader" class="gated" aria-label="Loading">
+<div id="loader" class="gated" aria-label="Welcome">
   <div class="bar"></div>
   <div class="tag">PORTFOLIO <span data-year>2026</span></div>
   <div class="ld-hello">
@@ -556,24 +554,13 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
     <div class="w1"><span>Welcome<em class="ld-again"> again</em></span></div>
     <div class="w2">This portfolio site is designed and built by GT Prasanth Arvind</div>
   </div>
-  <div class="ld-run" aria-hidden="true">
-    <svg id="ld-frame" viewBox="0 0 192 412"><line class="gnd" x1="0" y1="382" x2="172" y2="382"/><g class="sway"></g><text class="lvl" x="176" y="385">GL</text></svg>
-    <div class="ld-side">
-      <div class="ld-pct"><span>0</span><small>%</small></div>
-      <div class="ld-storey">Storey <b>B</b> of B+G+19</div>
-      <ul class="ld-log">
-        <li data-at="4">Grid &amp; levels set</li>
-        <li data-at="22">Columns &amp; beams placed</li>
-        <li data-at="46">Gravity &amp; wind — IS 875</li>
-        <li data-at="66">Seismic analysis — IS 1893</li>
-        <li data-at="84">Design checks — IS 456 · 13920</li>
-        <li data-at="100">Issued for construction</li>
-      </ul>
-    </div>
+  <div class="ld-gate" role="group" aria-label="Start the welcome">
+    <button type="button" class="ld-b on-voice"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5z"/><path d="M15.3 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></i><span>Voice</span></button>
+    <button type="button" class="ld-b on-mute"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5z"/><path d="M16 9.6l4.8 4.8"/><path d="M20.8 9.6L16 14.4"/></svg></i><span>Mute</span></button>
   </div>
-  <button type="button" class="ld-gate"><span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">Tap to begin</span></button>
   <audio id="ld-voice" preload="auto"></audio>
 </div>
+<div id="life-line" role="status"></div>
 <canvas id="bgfx"></canvas>
 <div id="cur"></div><div id="cur-ring"></div>
 <div id="progress"></div>
@@ -850,19 +837,20 @@ mqMobile.addEventListener('change', e => {
 
   /* ---- which greeting: visitor's time of day, and whether they're back after a while ---- */
   const hr=new Date().getHours(),part=hr>=4&&hr<12?'morning':hr>=12&&hr<17?'afternoon':'evening';
-  const NOW=Date.now(),KEY='gt-last-visit',QUICK=2*3600e3;   /* visited within 2 hrs → building screen; earlier visit → "welcome again"; never → "welcome" */
+  const NOW=Date.now(),KEY='gt-last-visit',AGAIN=6*3600e3;   /* here within the last 6 hrs → "welcome again"; first visit or longer ago → "welcome" */
   let last=0;try{last=+localStorage.getItem(KEY)||0;localStorage.setItem(KEY,NOW);}catch(e){}
   const touch=()=>{try{localStorage.setItem(KEY,Date.now());}catch(e){}};
   addEventListener('pagehide',touch);document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();});
-  const mode=!hasFX?'plain':(last&&NOW-last<QUICK)?'skip':last?'again':'first';
-  window.__gtBuild=(mode==='first'&&!reduced);   /* the hero tower rises floor by floor only on the very first visit */
+  const mode=!hasFX?'plain':(last&&NOW-last<AGAIN)?'again':'first';
+  window.__gtBuild=(mode==='first'&&!last&&!reduced);   /* the hero tower rises floor by floor only on the very first visit */
   const variant=part+(mode==='again'?'-again':'');
   /* word timings (seconds into each clip), measured from the recordings */
-  const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"open":8.01},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"open":8.43},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"open":8.65},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"open":8.85},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"open":8.33},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"open":8.59}};
-  const tm=TIMES[variant];
+  const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"open":8.01,"line":[9.03,12.96]},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"open":8.43,"line":[9.56,13.49]},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"open":8.65,"line":[9.79,13.72]},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"open":8.85,"line":[9.91,13.07]},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"open":8.33,"line":[9.44,12.61]},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"open":8.59,"line":[9.71,12.88]}};
+  const tm=TIMES[variant];   /* line: when the last sentence starts and ends, while the home page opens */
+  const lifeEl=document.getElementById('life-line'),LIFE=mode==='again'?'Take your time. There’s always something new in the city.':'Take your time. There’s a small animated city to discover along the way.';
   tod.textContent='Good '+part;
   if(mode==='again')loader.classList.add('is-again');
-  if(mode==='first'||mode==='again'){voice.src='assets/voice/'+variant+'.mp3';try{voice.load();}catch(e){}}
+  if(mode==='first'||mode==='again'){voice.src='assets/voice/'+variant+'.mp3?v=2';try{voice.load();}catch(e){}}
   /* split the line into words so each can light up as it's spoken */
   const words=w2.textContent.trim().split(/\s+/);
   w2.setAttribute('aria-label',words.join(' '));
@@ -871,19 +859,20 @@ mqMobile.addEventListener('change', e => {
 
   /* the page behind the welcome screen stays still until it opens */
   const hold=e=>{if(e.ctrlKey||e.metaKey)return;   /* zooming still works */
+    if(e.type==='keydown'&&e.target.closest&&e.target.closest('.ld-b'))return;   /* so does the space key on the buttons */
     if(e.type!=='keydown'||['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))if(e.cancelable)e.preventDefault();};
   ['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,hold,{passive:false}));
   const release=()=>{['wheel','touchmove','keydown'].forEach(t=>removeEventListener(t,hold));scrollTo(0,0);pageOpen=true;};
 
-  let ready=false,voiceDone=mode!=='first'&&mode!=='again',begun=mode==='plain'||mode==='skip',finished=false;
+  let ready=false,voiceDone=mode==='plain',begun=mode==='plain',finished=false,withVoice=false;
   const tryOpen=()=>{if(ready&&voiceDone&&begun)finish();};
 
   /* ---- voice ring (Web Audio analyser; falls back to a gentle idle pulse) ---- */
-  let an=null,buf=null,actx=null;
+  let an=null,buf=null,actx=null,vol=null;
   function hookAnalyser(){
-    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||location.protocol==='file:')return;   /* opened straight from a folder, browsers silence this route */
       actx=new AC();const src=actx.createMediaElementSource(voice);an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.72;
-      src.connect(an);an.connect(actx.destination);buf=new Uint8Array(an.frequencyBinCount);
+      vol=actx.createGain();src.connect(an);an.connect(vol);vol.connect(actx.destination);buf=new Uint8Array(an.frequencyBinCount);
       if(actx.state==='suspended')actx.resume();
     }catch(e){an=null;}
   }
@@ -906,12 +895,21 @@ mqMobile.addEventListener('change', e => {
   }
 
   /* ---- the greeting, driven by the voice's own clock (or a timer if sound can't play) ---- */
-  let t0=0,openAt=tm?tm.open:2.2;
+  let t0=0,tb=0,openAt=tm?tm.open:2.2;
   const on=(el)=>{if(el&&!el.classList.contains('on'))el.classList.add('on');};
+  /* seconds into the greeting; if the voice is still arriving, wait for it a moment, then carry on without it */
+  function clock(now){
+    if(withVoice&&!voice.error){
+      if(voice.currentTime>0){if(!voice.paused&&!voice.ended)t0=now-voice.currentTime*1000;}
+      else if(now-tb<4000)t0=now;
+      else{withVoice=false;voice.pause();}
+    }
+    return (now-t0)/1000;
+  }
   function tick(now){
     if(finished&&loader.style.display==='none')return;
     requestAnimationFrame(tick);
-    const t=(voice&&!voice.paused&&voice.currentTime>0)?voice.currentTime:(now-t0)/1000;
+    const t=clock(now);
     if(tm){
       if(t>=.9)on(tod);
       if(t>=tm.welcome-.12)on(w1);
@@ -921,73 +919,47 @@ mqMobile.addEventListener('change', e => {
     if(!voiceDone&&t>=openAt){voiceDone=true;tryOpen();}      /* open as the last word is spoken */
     drawRing(now);
   }
-  function begin(){
-    if(begun)return;begun=true;
-    hookAnalyser();
-    try{voice.currentTime=0;const pr=voice.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
-    voice.onerror=()=>{};
+  function begin(sound){
+    if(begun)return;begun=true;withVoice=sound;
+    if(sound){hookAnalyser();
+      try{voice.currentTime=0;const pr=voice.play();if(pr&&pr.catch)pr.catch(()=>{withVoice=false;});}catch(e){withVoice=false;}}
     loader.classList.remove('gated');loader.classList.add('talking');
     gsap.to(gate,{opacity:0,duration:.35,onComplete:()=>{gate.style.display='none';}});
-    t0=performance.now();requestAnimationFrame(tick);
-    setTimeout(()=>{if(!voiceDone){voiceDone=true;tryOpen();}},12000);   /* safety net */
+    gate.style.pointerEvents='none';
+    t0=tb=performance.now();requestAnimationFrame(tick);
+    setTimeout(()=>{if(!voiceDone){voiceDone=true;tryOpen();}},14000);   /* safety net */
   }
-  /* quick refresh: the design-run loader (frame built storey by storey, steps ticking off) */
-  if(mode!=='skip')document.documentElement.classList.remove('ld-quick');
-  let drawFrame=()=>{},frameG=null,swayFrame=null;
-  if(mode==='skip'){
-    loader.classList.remove('gated');loader.classList.add('skip');
-    const pctEl=loader.querySelector('.ld-pct span'),storeyEl=loader.querySelector('.ld-storey b'),steps=[...loader.querySelectorAll('.ld-log li')];
-    const NS='http://www.w3.org/2000/svg';frameG=loader.querySelector('#ld-frame .sway');
-    const LV=21,H=18,X=[16,62,108,154],BASE=400,levels=[];
-    for(let i=0;i<LV;i++){
-      const y0=BASE-H*i,y1=y0-H,cols=[];
-      X.forEach(x=>{const l=document.createElementNS(NS,'line');l.setAttribute('class','col');
-        l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',y0);l.setAttribute('y2',y0);frameG.appendChild(l);cols.push(l);});
-      const b=document.createElementNS(NS,'line');b.setAttribute('class','bm');
-      b.setAttribute('x1',X[0]);b.setAttribute('x2',X[0]);b.setAttribute('y1',y1);b.setAttribute('y2',y1);frameG.appendChild(b);
-      levels.push({y0,y1,cols,b});
-    }
-    const label=i=>i<=0?'B':i===1?'G':'G+'+(i-1);
-    drawFrame=function(p){                         /* p: 0..100 */
-      const f=p/100*LV;
-      levels.forEach((L,i)=>{
-        const t=Math.max(0,Math.min(1,f-i)),tc=Math.min(1,t/.6),tb=Math.max(0,(t-.55)/.45);
-        L.cols.forEach(c=>c.setAttribute('y2',L.y0-(L.y0-L.y1)*tc));
-        L.b.setAttribute('x2',X[0]+(X[3]-X[0])*tb);
-      });
-      pctEl.textContent=p;
-      storeyEl.textContent=label(Math.min(LV-1,Math.floor(f)));
-      steps.forEach((li,k)=>{const at=+li.dataset.at,prev=k?+steps[k-1].dataset.at:0;
-        li.className=p>=at?(at===100?'ok fin':'ok'):(p>=prev?'run':'');});
-    };
-    drawFrame(0);
-    /* gentle sway in the tower's first mode: the top moves most, the base not at all.
-       phi(z)=1-cos(pi*z/2H); a lightly damped free vibration (damping exaggerated so it settles in ~1.5 s) */
-    swayFrame=function(){
-      const A=6,T=.62,ZETA=.14,DUR=1.5,w=2*Math.PI/T,wd=w*Math.sqrt(1-ZETA*ZETA);
-      const phi=k=>1-Math.cos(Math.PI*k/(2*LV));
-      const t0=performance.now();
-      (function step(now){
-        const t=Math.min(DUR,(now-t0)/1000);
-        const u=A*Math.exp(-ZETA*w*t)*Math.sin(wd*t)*(1-Math.pow(t/DUR,4));
-        levels.forEach((L,i)=>{
-          const lo=u*phi(i),hi=u*phi(i+1);
-          L.cols.forEach((c,j)=>{c.setAttribute('x1',X[j]+lo);c.setAttribute('x2',X[j]+hi);});
-          L.b.setAttribute('x1',X[0]+hi);L.b.setAttribute('x2',X[3]+hi);
-        });
-        if(t<DUR)requestAnimationFrame(step);
-      })(t0);
-    };
+  /* the last sentence, spoken while the home page opens, with the same words at the bottom of the page.
+     Scrolling on fades both out softly */
+  function lifeLine(){
+    const cue=document.getElementById('scroll-cue');let shown=false,off=false;
+    if(cue)cue.style.transition='opacity .6s';
+    const end=()=>{off=true;lifeEl.classList.remove('on');if(cue)cue.style.opacity='';};
+    (function step(now){
+      if(off)return;
+      const t=clock(now);
+      if(!shown&&t>=tm.line[0]-.15&&pageOpen){shown=true;lifeEl.textContent=LIFE;lifeEl.classList.add('on');if(cue)cue.style.opacity='0';}
+      if(scrollY>innerHeight*.3){
+        end();
+        if(withVoice&&!voice.paused){
+          if(vol){const n=actx.currentTime;vol.gain.setValueAtTime(vol.gain.value,n);vol.gain.linearRampToValueAtTime(0,n+.9);}
+          else{const f=setInterval(()=>{voice.volume=Math.max(0,voice.volume-.05);},45);setTimeout(()=>clearInterval(f),950);}
+          setTimeout(()=>voice.pause(),1000);
+        }
+        return;
+      }
+      if(t>=tm.line[1]+2.6)return end();
+      requestAnimationFrame(step);
+    })(performance.now());
   }
-  else if(mode==='plain'){loader.classList.remove('gated');}
+  if(mode==='plain')loader.classList.remove('gated');
   else{
-    gate.textContent='';
-    gate.insertAdjacentHTML('beforeend','<span class="ld-pulse" aria-hidden="true"></span><span class="ld-gate-t">'+
-      (matchMedia('(hover:hover) and (pointer:fine)').matches?'Click to begin':'Tap to begin')+'</span>');
-    gate.addEventListener('click',begin);
-    loader.addEventListener('pointerdown',e=>{if(e.target!==gate&&!gate.contains(e.target))begin();});
-    addEventListener('keydown',e=>{if(!begun&&(e.key==='Enter'||e.key===' ')){e.preventDefault();begin();}});
-    try{gate.focus({preventScroll:true});}catch(e){}
+    const bs=[...gate.querySelectorAll('.ld-b')];
+    bs[0].addEventListener('click',()=>begin(true));
+    bs[1].addEventListener('click',()=>begin(false));
+    /* Tab moves between the two buttons only, while the page behind is closed */
+    addEventListener('keydown',e=>{if(!begun&&e.key==='Tab'){e.preventDefault();
+      const i=bs.indexOf(document.activeElement);bs[i<0?0:1-i].focus();}});
   }
 
   const imgs=[...document.images].filter(im=>im.getAttribute('src')&&im.loading!=='lazy');
@@ -1001,14 +973,14 @@ mqMobile.addEventListener('change', e => {
   setTimeout(()=>{done=total;},5000);            // absolute cap — never stuck
   const iv=setInterval(()=>{
     const target=Math.max(Math.round(done/total*100),Math.min(shown+1,96));
-    if(shown<target){shown=Math.min(shown+2,target);bar.style.transform='scaleX('+shown/100+')';drawFrame(shown);}
+    if(shown<target){shown=Math.min(shown+2,target);bar.style.transform='scaleX('+shown/100+')';}
     if(shown>=100){ready=true;clearInterval(iv);tryOpen();}
   },24);
   function finish(){
     if(finished)return;finished=true;clearInterval(iv);release();
     if(hasFX){
-      if(mode==='skip'&&swayFrame&&!reduced)swayFrame();   /* the finished frame sways gently, then the curtain lifts */
-      gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:mode==='skip'?(reduced?.15:.9):.05,
+      lifeLine();
+      gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:.05,
         onComplete:()=>{loader.style.display='none';heroIn();}});
     }else{
       loader.style.transition='transform .7s ease, opacity .7s ease';
@@ -1139,16 +1111,20 @@ function heroIn(){
 (function(){
   /* Both drawings are built only when the visitor comes near them, run by themselves (never tied to the scrolling),
      run only while they are on screen, and are a still picture when motion is reduced or the animation library is missing. */
-  const drive=(A,make,cxSide,mPhone,mWide,stillAt)=>{
+  const drive=(A,make,cxSide,mPhone,mWide,stillAt,hi,lo)=>{   /* hi, lo: the highest and lowest line of the drawing, in its own units */
     const layers=[...A.querySelectorAll('.qdraw')],base=layers[0],still=!hasFX||reduced;let S=null,sig='',raf=0,last=0,go=false,vis=false,slow=0,seen=0;
     /* measure the screen and lay the scene out to fit; again whenever its size changes, carrying the clock over */
-    const fit=()=>{const box=base.getBoundingClientRect(),px=box.height/800,W=A.clientWidth;if(!px||!W)return;
+    const above=matchMedia('(max-aspect-ratio:109/100)');
+    /* words on top: the drawing fills the room between them and the "Swipe again" note */
+    const place=()=>{let h='',top='';if(above.matches&&A.clientHeight){const q=A.getBoundingClientRect(),t=A.querySelector('.who').getBoundingClientRect().bottom-q.top+18,b=A.clientHeight-50,k=Math.max(.3,Math.min((b-t)/(lo-hi),A.clientWidth/440));h=800*k+'px';top=b-lo*k+400*k+'px';}
+      layers.forEach(l=>{l.style.height=h;l.style.top=top;});};
+    const fit=()=>{place();const box=base.getBoundingClientRect(),px=box.height/800,W=A.clientWidth;if(!px||!W)return;
       const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches,m=innerWidth<821?mPhone:mWide,cx=side?cxSide:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
       const at=S&&S.state();layers.forEach(l=>l.replaceChildren());
-      const a=A.querySelector('.ql').getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14,mid=box.left+box.width/2;
+      const a=[...A.querySelectorAll('.ql')].find(l=>l.offsetParent).getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14,mid=box.left+box.width/2;
       S=make(layers,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,[y0,y1,200+(a.left-mid)/px,200+(a.right-mid)/px,px]);
       if(still)S.seek(stillAt);else if(at)S.restore(at);else S.reset();};
-    let rz;const build=()=>{if(S)return;fit();if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,120);}).observe(A);};
+    let rz;const build=()=>{if(S)return;fit();if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,120);}).observe(A);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);};
     const loop=n=>{const gap=n-last;last=n;S.tick(Math.min(.1,gap/1000));
       /* a machine that cannot keep up gets less to do, so the movement stays even */
       if(gap<250){seen++;if(gap>27)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
@@ -1164,12 +1140,12 @@ function heroIn(){
 
   /* Fazlur Khan: a building site, a short time-lapse that slows to real time, then work carries on */
   const K=document.querySelector('.q-khan');
-  if(K&&window.QuoteSite)drive(K,(L,ext,side,w)=>QuoteSite(L[0],L[1],ext,side,w[1]>w[0]+20?[w[0],w[1]]:undefined),.31,6,26,34);
+  if(K&&window.QuoteSite)drive(K,(L,ext,side,w)=>QuoteSite(L[0],L[1],ext,side,w[1]>w[0]+20?[w[0],w[1]]:undefined),.31,6,26,34,-30,748);
 
   /* Mies van der Rohe: the same building, finished, and the street that wakes up around it */
   const M=document.querySelector('.q-mies');
   if(M&&window.QuoteArch){
-    const D=drive(M,(L,ext,side,w)=>QuoteArch(L,ext,side,w),.71,6,26,62),ring=document.getElementById('cur-ring');
+    const D=drive(M,(L,ext,side,w)=>QuoteArch(L,ext,side,w),.71,6,26,62,-40,784),ring=document.getElementById('cur-ring');
     /* the engineer with the red backpack can be clicked or tapped: he waves and says what he is doing */
     const on=(e,r)=>{const S=D.scene(),m=D.svg.getScreenCTM();return !!(S&&m&&D.live()&&S.hit((e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d,r));};
     M.addEventListener('pointermove',e=>{const S=D.scene();if(!S||e.pointerType==='touch')return;S.hover(on(e,70));ring.classList.toggle('me',on(e,24));});
