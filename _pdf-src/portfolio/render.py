@@ -13,7 +13,7 @@ page.write_text(html, encoding='utf-8')
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(args=['--font-render-hinting=none'])   # even letter spacing on every machine
         pg = await b.new_page()
         bad = []
         pg.on('requestfailed', lambda r: bad.append(r.url))
