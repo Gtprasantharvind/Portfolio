@@ -133,6 +133,7 @@ section,footer{position:relative;z-index:2}
 /* ---------- custom cursor ---------- */
 #cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
 #cur-ring{position:fixed;z-index:899;width:38px;height:38px;border-radius:50%;border:1px solid rgba(86,200,240,.5);pointer-events:none;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:0;letter-spacing:.14em;color:#06222e;transition:width .25s,height .25s,font-size .25s,background .25s}
+#cur-ring.me{border-color:#ff8a90;width:30px;height:30px}   /* over the engineer in the architecture quote: he can be clicked */
 #cur-ring.big{width:86px;height:86px;background:var(--accent);border-color:var(--accent);font-size:10px}
 @media(hover:none){#cur,#cur-ring{display:none}}
 
@@ -202,12 +203,9 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 /* the drifting dots, their lines and the cursor grid step aside while a quote is on screen */
 #bgfx{transition:opacity .8s ease}
 .quiet-bg #bgfx{opacity:0}
-/* drawings behind the quotes: a building site at work (Khan, assets/quote-site.js), a glass curtain wall (Mies) */
+/* drawings behind the quotes: a building site at work (Khan, assets/quote-site.js), the finished building and its street (Mies, assets/quote-arch.js) */
 .qdraw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;width:auto;pointer-events:none;z-index:0}
 .qdraw line,.qdraw path,.qdraw rect{fill:none;stroke:var(--accent);vector-effect:non-scaling-stroke}
-.qdraw .c{stroke-width:1;opacity:.16}.qdraw .f{stroke-width:.8;opacity:.09}.qdraw .g{stroke-width:.8;opacity:.13}
-.qdraw .o{stroke-width:1.2;opacity:.26}.qdraw .t{stroke-width:.9;opacity:.26;stroke-linejoin:round}
-.qdraw .glint{fill:url(#qglint);stroke:none;opacity:0}
 .stats b{font-variant-numeric:tabular-nums}
 .stats b.sm i{font-style:normal}
 
@@ -373,6 +371,18 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 /* squarer or smaller screens: a slightly lower building, so the crane stays clear of the name at the top */
 @media(min-width:1000px) and (min-aspect-ratio:11/10) and (max-aspect-ratio:3/2),(min-width:1000px) and (max-width:1200px) and (min-aspect-ratio:11/10){
   .quote.q-khan .qdraw{height:87%;top:55.4%}
+}
+
+/* architecture quote: the same building, finished; here the words stand on the left and the building on the right */
+.quote.q-mies::before{display:none}
+.q-mies .qdraw{overflow:visible}
+@media(min-width:1000px) and (min-aspect-ratio:11/10){
+  .quote.q-mies{align-items:flex-start;text-align:left;padding-left:9%;padding-right:46%;padding-bottom:18vh}
+  .quote.q-mies .qdraw{left:71%;height:94.6%;top:52%}
+  .quote.q-mies .ql span{font-size:clamp(22px,2.32vw,42px);white-space:nowrap}
+}
+@media(min-width:1000px) and (min-aspect-ratio:11/10) and (max-aspect-ratio:3/2),(min-width:1000px) and (max-width:1200px) and (min-aspect-ratio:11/10){
+  .quote.q-mies .qdraw{height:87%;top:55.4%}
 }
 
 /* ---------- no-fx fallback: content fully visible if animation libs unavailable ---------- */
@@ -718,7 +728,9 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 
 
 <!-- QUOTE 2 -->
-<div class="qslow" data-slow="1" data-slow-phone="1"><section class="quote q-mies">
+<div class="qslow" data-slow="3.5" data-slow-phone="2.5"><section class="quote q-mies">
+  <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
+  <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <div class="ql"><span>“Architecture is the will of an epoch</span></div>
   <div class="ql"><span>translated into space.”</span></div>
@@ -799,6 +811,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/quote-site.js"></script>
+<script src="assets/quote-arch.js"></script>
 <script>
 /* ---- resilience: if CDN scripts failed, stub them and show content statically ---- */
 const hasFX = !!(window.gsap && window.ScrollTrigger);
@@ -1119,34 +1132,20 @@ function heroIn(){
 
 /* ================= quote drawings ================= */
 (function(){
-  const NS='http://www.w3.org/2000/svg';
-  const mk=(svg,tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;};
-  const cl=v=>Math.max(0,Math.min(1,v)),ss=v=>{v=cl(v);return v*v*(3-2*v);};
-  const TREES={                                   /* geometric trees, drawn about their own base */
-    pine:'M0 -64L-12 -32H12Z M0 -46L-16 -14H16Z M0 -14V0',
-    round:'M0 -46A16 16 0 1 1 0 -14A16 16 0 1 1 0 -46Z M0 -14V0 M0 -20V-38 M0 -26L-7 -33 M0 -30L7 -37',
-    leaf:'M0 -50L-11 -31L0 -12L11 -31Z M0 -12V0 M0 -18V-42'};
-  const trees=(svg,list,gy)=>list.map(([k,x,sc])=>{const g=mk(svg,'g',{});mk(g,'path',{class:'t',d:TREES[k]});return {g,x,sc,gy};});
-  const grow=(list,p,a)=>list.forEach((t,i)=>{const k=ss((p-a-i*.03)*6);
-    t.g.setAttribute('transform',`translate(${t.x} ${t.gy}) scale(${t.sc} ${t.sc*k||1e-4})`);t.g.style.opacity=k;});
-  const start=hasFX&&!reduced?0:1;
-
-  /* Fazlur Khan — a building site: a short time-lapse that slows to real time, then work carries on.
-     It is built only when the visitor comes near it, runs only while it is on screen, and is a still picture
-     when motion is reduced or the animation library is missing. */
-  const A=document.querySelector('.q-khan');
-  if(A&&window.QuoteSite){
-    const [base,live]=A.querySelectorAll('.qdraw'),still=!hasFX||reduced;let S=null,sig='',raf=0,last=0,go=false,vis=false,slow=0,seen=0;
-    /* measure the screen and lay the site out to fit; again whenever its size changes, carrying the clock over */
+  /* Both drawings are built only when the visitor comes near them, run by themselves (never tied to the scrolling),
+     run only while they are on screen, and are a still picture when motion is reduced or the animation library is missing. */
+  const drive=(A,make,cxSide,mPhone,mWide,stillAt)=>{
+    const layers=[...A.querySelectorAll('.qdraw')],base=layers[0],still=!hasFX||reduced;let S=null,sig='',raf=0,last=0,go=false,vis=false,slow=0,seen=0;
+    /* measure the screen and lay the scene out to fit; again whenever its size changes, carrying the clock over */
     const fit=()=>{const box=base.getBoundingClientRect(),px=box.height/800,W=A.clientWidth;if(!px||!W)return;
-      const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches,m=innerWidth<821?6:26,cx=side?.31:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
-      const at=S&&S.state();base.replaceChildren();live.replaceChildren();
-      const a=A.querySelector('.ql').getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14;
-      S=QuoteSite(base,live,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,y1>y0+20?[y0,y1]:undefined);
-      if(still)S.seek(34);else if(at)S.restore(at);else S.reset();};
+      const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches,m=innerWidth<821?mPhone:mWide,cx=side?cxSide:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
+      const at=S&&S.state();layers.forEach(l=>l.replaceChildren());
+      const a=A.querySelector('.ql').getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14,mid=box.left+box.width/2;
+      S=make(layers,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,[y0,y1,200+(a.left-mid)/px,200+(a.right-mid)/px,px]);
+      if(still)S.seek(stillAt);else if(at)S.restore(at);else S.reset();};
     let rz;const build=()=>{if(S)return;fit();if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,120);}).observe(A);};
     const loop=n=>{const gap=n-last;last=n;S.tick(Math.min(.1,gap/1000));
-      /* a phone that cannot keep up loses the small extras first, not its smoothness */
+      /* a machine that cannot keep up gets less to do, so the movement stays even */
       if(gap<250){seen++;if(gap>27)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
       raf=requestAnimationFrame(loop);};
     const run=()=>{cancelAnimationFrame(raf);if(S&&go&&vis&&!still){last=performance.now();raf=requestAnimationFrame(loop);}};
@@ -1155,30 +1154,22 @@ function heroIn(){
       new IntersectionObserver(([e])=>{vis=e.intersectionRatio>0;run();},{threshold:[0,.01]}).observe(A);
     }else{vis=true;build();}
     A.__play=()=>{build();go=true;run();};
-  }
+    return {scene:()=>S,svg:base,live:()=>go&&!still};
+  };
 
-  /* Mies van der Rohe — glass curtain wall: floor edges bottom-up, mullions run up the face, lobby, trees, one glint */
-  const C=document.querySelector('.q-mies .qdraw');
-  if(C){
-    const defs=mk(C,'defs',{}),lg=mk(defs,'linearGradient',{id:'qglint',x1:0,y1:0,x2:1,y2:0});
-    mk(lg,'stop',{offset:'0','stop-color':'#56C8F0','stop-opacity':0});mk(lg,'stop',{offset:'.5','stop-color':'#56C8F0','stop-opacity':.35});mk(lg,'stop',{offset:'1','stop-color':'#56C8F0','stop-opacity':0});
-    const cp=mk(defs,'clipPath',{id:'qcwclip'});mk(cp,'rect',{x:120,y:60,width:160,height:680});
-    const x0=120,x1=280,y0=60,y1=740,NM=16,NF=38,trans=[],mull=[];
-    for(let j=0;j<=NF;j++){const y=y1-(y1-y0)*j/NF;trans.push(mk(C,'line',{class:j%NF==0?'o':'f',x1:x0,x2:x1,y1:y,y2:y}));}
-    for(let i=0;i<=NM;i++){const x=x0+(x1-x0)*i/NM;mull.push(mk(C,'line',{class:(i==0||i==NM)?'o':'g',x1:x,x2:x,y1:y1,y2:y1}));}
-    const lobby=mk(C,'path',{class:'c',d:'M100 740V706H300V740'});
-    mk(C,'line',{class:'o',x1:20,x2:380,y1:740,y2:740});
-    const gl=mk(C,'g',{'clip-path':'url(#qcwclip)'}),glint=mk(gl,'rect',{class:'glint',x:-10,y:40,width:90,height:760,transform:'skewX(-18)'});
-    const tr=trees(C,[['round',44,.8],['pine',74,.62],['leaf',328,.85],['round',356,.6]],740);
-    const draw=p=>{
-      trans.forEach((t,j)=>t.style.opacity=ss((p*1.25-j/NF)*9)*(j%NF==0?.26:.08));
-      const m=ss((p-.08)*1.5);mull.forEach(l=>l.setAttribute('y2',y1-(y1-y0)*m));
-      lobby.style.opacity=ss((p-.2)*5);   /* the lobby canopy reads as a solid, brighter line, as in the mockup */
-      /* the band is slanted (skewX -18°), so it must start fully left of the glass at the top
-         and finish fully right of it at the bottom: x from -10 to 540 */
-      glint.setAttribute('x',-10+ss((p-.62)/.36)*550);glint.style.opacity=p>.62?.5:0;
-      grow(tr,p,.6);};
-    C.parentNode.__draw=draw;draw(start);
+  /* Fazlur Khan: a building site, a short time-lapse that slows to real time, then work carries on */
+  const K=document.querySelector('.q-khan');
+  if(K&&window.QuoteSite)drive(K,(L,ext,side,w)=>QuoteSite(L[0],L[1],ext,side,w[1]>w[0]+20?[w[0],w[1]]:undefined),.31,6,26,34);
+
+  /* Mies van der Rohe: the same building, finished, and the street that wakes up around it */
+  const M=document.querySelector('.q-mies');
+  if(M&&window.QuoteArch){
+    const D=drive(M,(L,ext,side,w)=>QuoteArch(L,ext,side,w),.71,6,26,62),ring=document.getElementById('cur-ring');
+    /* the engineer with the red backpack can be clicked or tapped: he waves and says what he is doing */
+    const on=(e,r)=>{const S=D.scene(),m=D.svg.getScreenCTM();return !!(S&&m&&D.live()&&S.hit((e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d,r));};
+    M.addEventListener('pointermove',e=>{const S=D.scene();if(!S||e.pointerType==='touch')return;S.hover(on(e,70));ring.classList.toggle('me',on(e,24));});
+    M.addEventListener('pointerleave',()=>{const S=D.scene();if(S)S.hover(false);ring.classList.remove('me');});
+    M.addEventListener('click',e=>{if(on(e,e.pointerType==='touch'?38:26))D.scene().hello();});
   }
 })();
 
@@ -1270,7 +1261,6 @@ function splitWords(p){
       gsap.to(shown,{y:0,...MOTION.text,delay:.15});
       gsap.to(q.querySelector('.who'),{opacity:1,...MOTION.fade,delay:.8});
       if(q.__play)q.__play();
-      if(q.__draw&&!reduced){const o={p:0};gsap.to(o,{p:1,duration:2.8,ease:'power2.inOut',onUpdate:()=>q.__draw(o.p)});}
     };
     ScrollTrigger.create({trigger:q.parentNode,start:'top 65%',once:true,onEnter:play});   /* starts as the quote slides in (about a third on screen), so it is playing by the time it is centred */
   });
