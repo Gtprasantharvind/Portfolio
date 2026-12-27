@@ -195,11 +195,16 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px;position:relative;z-index:1}
 .quote{position:relative;overflow:hidden}
 .quote .ql,.quote .who{position:relative;z-index:1}
-/* slow zone: each quote gets extra scrolling room (--room, in screens) and stays in view while it is used up.
-   The script below eases it, so the page slows down and picks up again instead of stopping dead */
+/* quote stop: a quote that is half on screen glides to the exact centre and stays there; it takes two scrolls to leave.
+   .on adds two hidden screens of room around it (the quote is sticky), so a swipe that is still rolling moves nothing.
+   The script "quote stop" below does the rest */
 .qslow{position:relative;z-index:2}
-.qslow.on{height:calc((1 + var(--room))*100vh);height:calc((1 + var(--room))*100svh)}
-.qslow.on>.quote{position:sticky;top:0;will-change:transform}
+.qslow.on{height:300vh;height:300svh}
+.qslow.on>.quote{position:sticky;top:0;top:calc(50dvh - 50svh)}
+.qslow.held>.quote{touch-action:pinch-zoom}
+.q-again{position:absolute;left:50%;bottom:20px;transform:translate(-50%,8px);z-index:2;padding:9px 18px;border-radius:99px;border:1px solid rgba(86,200,240,.35);background:rgba(7,9,12,.86);
+  font-family:var(--m);font-size:11px;letter-spacing:.14em;color:#dfe8ee;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.q-again.show{opacity:1;transform:translate(-50%,0)}
 /* the drifting dots, their lines and the cursor grid step aside while a quote is on screen */
 #bgfx{transition:opacity .8s ease}
 .quiet-bg #bgfx{opacity:0}
@@ -611,7 +616,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 </section>
 
 <!-- QUOTE 1 -->
-<div class="qslow" data-slow="2" data-slow-phone="1.5"><section class="quote q-khan">
+<div class="qslow"><section class="quote q-khan">
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <svg class="qdraw live" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <!-- three lines over the building on phones and tablets, five lines beside it on wide screens (only one set is ever shown) -->
@@ -728,7 +733,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 
 
 <!-- QUOTE 2 -->
-<div class="qslow" data-slow="3.5" data-slow-phone="2.5"><section class="quote q-mies">
+<div class="qslow"><section class="quote q-mies">
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
@@ -1173,39 +1178,73 @@ function heroIn(){
   }
 })();
 
-/* ================= slow scroll around the quotes =================
-   Amounts are on the two .qslow wrappers: data-slow (and data-slow-phone) = extra screens of scrolling.
-   Nothing takes over the wheel or the finger. The quote is sticky, and a small shift is added on top so its speed
-   eases from normal, down to CRAWL of normal at the centre, and back. The drawings still run on their own clock. */
+/* ================= quote stop =================
+   1. The visitor scrolls: as soon as a quote is half on screen, the page glides it to the exact centre.
+   2. There it stands still. The first scroll only shows "Scroll again to continue"; the second one leads to the next section (or back).
+   A wheel, a touchpad and a finger keep rolling after they are let go: all of that is one scroll, until there is a short pause.
+   The menu, links and the scroll bar are never held, and with reduced motion the page scrolls normally. */
 (function(){
-  if(reduced)return;                              /* reduced motion: plain scrolling */
-  const CRAWL=.05,EASE=.2,N=40;
-  const speedLoss=x=>{const e=Math.min(x,1-x)/EASE;return (1-CRAWL)*(e>=1?1:e*e*(3-2*e));};   /* 0..1 along the zone */
-  const sum=[0];for(let i=1;i<=400;i++)sum[i]=sum[i-1]+speedLoss((i-.5)/400)/400;
-  const total=sum[400],lost=x=>{const q=Math.max(0,Math.min(1,x))*400,i=Math.min(399,Math.floor(q));return sum[i]+(sum[i+1]-sum[i])*(q-i);};
-  document.querySelectorAll('.qslow').forEach(box=>{
-    const q=box.firstElementChild;let room=0,L=0,anim=null,busy=false;
-    /* w = pixels scrolled since the wrapper reached the top of the screen */
-    const shift=w=>{const x=(w-room/2)/L+.5;return lost(x)*L-Math.max(0,Math.min(room,w));};
-    const place=()=>{busy=false;if(room&&!anim){const w=-box.getBoundingClientRect().top;q.style.transform=Math.abs(w-room/2)<L/2?'translate3d(0,'+shift(w).toFixed(1)+'px,0)':'';}};
-    const fit=()=>{
-      const n=+(innerWidth<821?box.dataset.slowPhone:box.dataset.slow);if(anim){anim.cancel();anim=null;}q.style.transform='';
-      box.classList.remove('on');const h=q.offsetHeight;
-      if(!n||h>innerHeight*1.12){room=0;return;}   /* a quote taller than the screen must scroll normally */
-      box.style.setProperty('--room',n);box.classList.add('on');room=box.offsetHeight-h;L=room/total;
-      /* where the browser can, the shift runs in step with the scroll itself; otherwise it follows scroll events */
-      if('ViewTimeline' in window&&q.animate){try{
-        const a=(L-room)/2,K=[];for(let i=0;i<=N;i++){const w=-a+L*i/N;K.push({transform:'translate3d(0,'+shift(w).toFixed(2)+'px,0)'});}
-        anim=q.animate(K,{fill:'both',timeline:new ViewTimeline({subject:box,axis:'block'}),rangeStart:'contain '+(-a)+'px',rangeEnd:'contain calc(100% + '+a+'px)'});
-      }catch(e){anim=null;}}
-      place();};
-    addEventListener('scroll',()=>{if(!busy&&!anim){busy=true;requestAnimationFrame(place);}},{passive:true});
-    let lw=innerWidth,lh=innerHeight,t;
-    addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{
-      if(innerWidth===lw&&Math.abs(innerHeight-lh)<130)return;   /* a phone's address bar sliding away is not a new screen */
-      lw=innerWidth;lh=innerHeight;fit();if(hasFX)ScrollTrigger.refresh();},150);});
-    fit();
-  });
+  if(reduced)return;
+  const GLIDE=600,LEAVE=850,PAUSE=220,FORGET=4000,KEYS={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1};
+  const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,soft=u=>1-Math.pow(1-u,3);
+  let user=false,touching=false,held=null,gliding=null,idle=0,now=()=>performance.now();
+  const boxes=[...document.querySelectorAll('.qslow')].map(box=>{const q=box.firstElementChild,hint=document.createElement('div');hint.className='q-again';hint.setAttribute('aria-hidden','true');q.appendChild(hint);
+    return {box,q,hint,on:false,free:false,count:0,dir:0,timer:0,
+      fit(){box.classList.remove('on');this.on=q.offsetHeight<=innerHeight*1.12;box.classList.toggle('on',this.on);},   /* a quote taller than the screen must scroll normally */
+      room(){return box.offsetHeight-q.offsetHeight;},
+      top(){return parseFloat(getComputedStyle(q).top)||0;},
+      at(){return this.top()-box.getBoundingClientRect().top;},                 /* 0 .. room: the quote is centred; below 0: still coming in; above room: going out */
+      go(w){const y=scrollY+w-this.at();if(Math.abs(y-scrollY)>.5)scrollTo({top:y,left:0,behavior:'instant'});}};});
+  /* true while the visitor's own wheel, finger or key moves the page; it ends shortly after the last movement */
+  const rest=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!touching)user=false;
+    if(held&&!gliding){const w=held.at(),r=held.room();if(w>=-2&&w<=r+2)held.go(r/2);}},200);},byHand=()=>{user=true;rest();};
+  const seen=(b,w)=>{const h=b.q.offsetHeight,r=b.room();return w<0?1+w/h:w>r?1-(w-r)/h:1;};
+  const forget=b=>{b.count=0;b.dir=0;clearTimeout(b.timer);b.hint.classList.remove('show');};
+  const glide=(b,to,ms,curve,done)=>{const from=b.at(),t0=now(),job={b};gliding=job;
+    const step=()=>{if(gliding!==job)return;const u=Math.min(1,(now()-t0)/ms),w=from+(to-from)*curve(u),cur=b.at();
+      b.go(to>from?Math.max(w,Math.min(cur,to)):Math.min(w,Math.max(cur,to)));
+      if(u<1)requestAnimationFrame(step);else{gliding=null;done();}};step();};
+  const hold=b=>{held=b;forget(b);b.box.classList.add('held');b.go(b.room()/2);};
+  const release=b=>{forget(b);b.box.classList.remove('held');b.free=true;if(held===b)held=null;};
+  const leave=(b,dir)=>{release(b);const r=b.room(),h=innerHeight;b.go(dir>0?r:0);glide(b,dir>0?r+h:-h,LEAVE,ease,()=>{});};
+  /* one whole scroll was made while a quote is held */
+  const push=dir=>{const b=held;if(!b||gliding)return;if(b.count&&b.dir===dir){leave(b,dir);return;}
+    b.count=1;b.dir=dir;b.hint.textContent=(touch?'Swipe':'Scroll')+' again to '+(dir>0?'continue ↓':'go back ↑');b.hint.classList.add('show');clearTimeout(b.timer);b.timer=setTimeout(()=>forget(b),FORGET);};
+  let touch=matchMedia('(hover:none)').matches;
+  addEventListener('scroll',()=>{
+    rest();
+    if(gliding)return;
+    if(held){const w0=held.at(),r0=held.room();if(!user&&Math.abs(w0-r0/2)>40){const b=held;release(b);b.free=seen(b,w0)>=.3;return;}if(w0>=0&&w0<=r0&&Math.abs(w0-r0/2)>r0*.2){held.go(r0/2);return;}const s=seen(held,w0);if(s<.75){if(user){const b=held,w=b.at();glide(b,w<0?0:b.room(),300,soft,()=>hold(b));}else{const b=held;release(b);b.free=s>=.3;}}return;}   /* the menu, a link or the scroll bar: let go */
+    boxes.forEach(b=>{if(!b.on)return;const s=seen(b,b.at());if(s<.3)b.free=false;
+      if(s>=.5&&user&&!b.free&&!touching&&!gliding){const w=b.at(),r=b.room(),to=w<0?0:w>r?r:w;if(to===w)hold(b);else glide(b,to,GLIDE,soft,()=>hold(b));}});
+  },{passive:true});
+
+  /* wheel and touchpad: what belongs to one scroll. A new one starts after a pause, or when a fading roll suddenly grows again */
+  let last=0,sum=0,peak=0,low=0,born=0,done=true;
+  const wheel=e=>{if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;const t=e.timeStamp,d=Math.abs(e.deltaY)*(e.deltaMode===1?33:e.deltaMode===2?innerHeight:1),dir=e.deltaY>0?1:-1;
+    byHand();touch=false;
+    const fading=low&&low<peak*.5,fresh=t-last>PAUSE||(fading&&t-born>300&&d>low*2.5&&d>30);last=t;if(fresh){born=t;sum=peak=low=0;done=false;wheel.mine=!!held&&!gliding;}
+    if(d>=peak){peak=d;low=0;}else low=low?Math.min(low,d):d;
+    if((held||gliding||wheel.mine)&&e.cancelable)e.preventDefault();          /* also the tail of the scroll that led away */
+    if(!held||gliding||!wheel.mine||done)return;sum+=d*dir;if(Math.abs(sum)>=12){done=true;push(sum>0?1:-1);}};
+  /* finger */
+  let sy=0,used=true;
+  const start=e=>{touching=true;touch=true;byHand();used=!held||!!gliding||e.touches.length>1;sy=e.touches[0].clientY;};
+  const move=e=>{byHand();if(!(held||gliding))return;if(e.cancelable&&e.touches.length===1)e.preventDefault();if(used||e.touches.length>1)return;const d=sy-e.touches[0].clientY;if(Math.abs(d)>=34){used=true;push(d>0?1:-1);}};
+  const end=()=>{touching=false;used=true;dispatchEvent(new Event('scroll'));};
+  const key=e=>{const dir=KEYS[e.key]&&(e.key===' '&&e.shiftKey?-1:KEYS[e.key]);if(!dir||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)&&e.key===' ')return;byHand();
+    if(held||gliding){e.preventDefault();if(!e.repeat)push(dir);}};
+  addEventListener('touchstart',start,{passive:true});addEventListener('touchmove',move,{passive:false});addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',end,{passive:true});addEventListener('keydown',key);
+  addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href^="#"]')){user=false;if(held)release(held);gliding=null;boxes.forEach(b=>{b.free=true;});}},true);
+  /* the wheel is only listened to closely while a quote is near, so the rest of the page scrolls at full speed */
+  let near=0;const watch=v=>{if(v===near)return;near=v;removeEventListener('wheel',wheel);addEventListener('wheel',wheel,{passive:!v});};addEventListener('wheel',wheel,{passive:true});
+  if('IntersectionObserver' in window){const S=new Set(),io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?S.add(e.target):S.delete(e.target));watch(S.size?1:0);},{rootMargin:'100% 0px'});boxes.forEach(b=>io.observe(b.box));}else watch(1);
+  let lw=innerWidth,lh=innerHeight,t;
+  const fit=()=>{const h=held;boxes.forEach(b=>b.fit());if(h){if(h.on)h.go(h.room()/2);else release(h);}if(hasFX)ScrollTrigger.refresh();};
+  addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{
+    if(innerWidth===lw&&Math.abs(innerHeight-lh)<130)return;                    /* a phone's address bar sliding away is not a new screen */
+    lw=innerWidth;lh=innerHeight;fit();},150);});
+  boxes.forEach(b=>b.fit());
 })();
 /* the background steps aside while a quote fills at least a third of the screen */
 (function(){
