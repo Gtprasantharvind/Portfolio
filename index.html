@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(f==='short')return p.y+' Yr'+(p.y===1?'':'s')+(p.m?' '+p.m+' Mo'+(p.m===1?'':'s'):'');
     if(f==='tile')return p.y+' yr'+(p.y===1?'':'s')+(p.m?' <small>'+p.m+' mo'+(p.m===1?'':'s')+'</small>':'');
     return pl(p.y,'year')+(p.m?' '+pl(p.m,'month'):'');}
+  document.querySelectorAll('[data-year]').forEach(function(el){el.textContent=Math.max(2026,now.getFullYear());});
   document.querySelectorAll('[data-exp]').forEach(function(el){
     var m=el.getAttribute('data-exp')==='ak'?ak:total,f=el.getAttribute('data-fmt');
     if(f==='tile')el.innerHTML=fmt(m,f);else el.textContent=fmt(m,f);
@@ -168,7 +169,7 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:32px;padding-top:22px;border-top:1px solid var(--line);opacity:0}
 .hero-row p{max-width:470px;color:var(--muted);font-size:15px}
 .hero-row p b{color:var(--text)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:99px;font-size:14px;font-weight:500;transition:.25s;will-change:transform}
+.btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:13px 26px;border-radius:99px;font-size:14px;font-weight:500;transition:.25s;will-change:transform}
 .btn-solid{background:var(--accent);color:#06222e}
 .btn-line{border:1px solid rgba(255,255,255,.22)}
 .actions{display:flex;gap:12px}
@@ -193,7 +194,7 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px;position:relative;z-index:1}
 .quote{position:relative;overflow:hidden}
 .quote .ql,.quote .who{position:relative;z-index:1}
-/* thin-line drawings behind the quotes: framed tube (Khan), glass curtain wall (Mies) */
+/* drawings behind the quotes: a building site at work (Khan, assets/quote-site.js), a glass curtain wall (Mies) */
 .qdraw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;width:auto;pointer-events:none;z-index:0}
 .qdraw line,.qdraw path,.qdraw rect{fill:none;stroke:var(--accent);vector-effect:non-scaling-stroke}
 .qdraw .c{stroke-width:1;opacity:.16}.qdraw .f{stroke-width:.8;opacity:.09}.qdraw .g{stroke-width:.8;opacity:.13}
@@ -350,6 +351,22 @@ body:has(.psc-ov) #cur,body:has(.psc-ov) #cur-ring{opacity:0}
 .c-links i{font-style:normal;color:var(--accent)}
 footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--m);font-size:11px;letter-spacing:.1em;color:var(--muted)}
 
+/* structural quote: the accent line is the strut on the building, so there is none above the words;
+   on wide screens the building stands on the left and the words on the right */
+.quote.q-khan::before{display:none}
+.q-khan .qdraw{overflow:visible}
+.q-khan .ql.sd{display:none}
+@media(min-width:1000px) and (min-aspect-ratio:11/10){
+  .quote.q-khan{align-items:flex-start;text-align:left;padding-left:53%;padding-right:4%;padding-bottom:18vh}
+  .quote.q-khan .qdraw{left:31%;height:94.6%;top:52%}
+  .q-khan .ql.st{display:none}.q-khan .ql.sd{display:block}
+  .quote.q-khan .ql span{font-size:clamp(22px,2.32vw,42px);white-space:nowrap}
+}
+/* squarer or smaller screens: a slightly lower building, so the crane stays clear of the name at the top */
+@media(min-width:1000px) and (min-aspect-ratio:11/10) and (max-aspect-ratio:3/2),(min-width:1000px) and (max-width:1200px) and (min-aspect-ratio:11/10){
+  .quote.q-khan .qdraw{height:87%;top:55.4%}
+}
+
 /* ---------- no-fx fallback: content fully visible if animation libs unavailable ---------- */
 .no-fx h1 .w,.no-fx .ch-title .w,.no-fx #contact .cta .w{transform:none!important}
 .no-fx .hero-serif,.no-fx .hero-row,.no-fx .quote .who,.no-fx .ak-card,.no-fx .xp-row{opacity:1!important;transform:none!important}
@@ -469,12 +486,13 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   .hero-row{margin-top:14px;padding-top:12px;gap:14px}
   .hero-row p{font-size:13px}
   .btn{padding:11px 20px}
-  #scroll-cue{display:none}
+  #scroll-cue,#counter{display:none}   /* no room beside the text on a short screen */
   .quote{padding:60px 24px}
 }
 @media(max-width:380px){
   #brand{font-size:8.6px;letter-spacing:.04em}
   #contact-link{padding:0 11px;font-size:9px}
+  .btn{padding:13px 19px}
 }
 @media(max-width:820px) and (orientation:landscape){
   .hpanel{min-height:88vh}
@@ -485,23 +503,30 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 .tap-hint{display:none}
 @media(hover:none){.hpanel.dark-panel .tap-hint{display:block}}
 
+/* ---------- keyboard focus (never shown for mouse or touch) ---------- */
+[tabindex]:focus{outline:none}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
 /* ---------- lightbox ---------- */
 #lb{position:fixed;inset:0;background:rgba(5,7,9,.96);display:none;align-items:center;justify-content:center;z-index:800;padding:28px}
 #lb.open{display:flex}
 #lb img{max-width:100%;max-height:92vh;width:auto;border-radius:8px}
-#lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;color:#7a8894;padding:20px;user-select:none}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-family:var(--d);font-size:34px;line-height:1.6;color:#7a8894;padding:20px;user-select:none;background:none;border:0;cursor:pointer}
 #lb .nav:hover{color:var(--accent)}
 #lb .prev{left:8px}#lb .next{right:8px}
 #lb .lb-x{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
   background:rgba(10,13,17,.7);color:#cfd8de;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 #lb .lb-x:hover{border-color:var(--accent);color:var(--accent)}
 </style>
+<noscript><style>#loader,#cur,#cur-ring{display:none!important}body,a{cursor:auto!important}
+h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:none!important}
+.hero-serif,.hero-row,.quote .who,.ak-card,.xp-row,#intro p .wd{opacity:1!important}</style></noscript>
 </head>
 <body>
 
 <div id="loader" class="gated" aria-label="Loading">
   <div class="bar"></div>
-  <div class="tag">PORTFOLIO 2026</div>
+  <div class="tag">PORTFOLIO <span data-year>2026</span></div>
   <div class="ld-hello">
     <canvas class="ld-ring" width="200" height="200" aria-hidden="true"></canvas>
     <div class="ld-tod">Good evening</div>
@@ -570,9 +595,16 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 <!-- QUOTE 1 -->
 <section class="quote q-khan">
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
-  <div class="ql"><span>“The technical man must not be lost in his own technology;</span></div>
-  <div class="ql"><span>he must be able to appreciate life, and life is art,</span></div>
-  <div class="ql"><span>drama, music, and most importantly, people.”</span></div>
+  <svg class="qdraw live" viewBox="0 0 400 800" aria-hidden="true"></svg>
+  <!-- three lines over the building on phones and tablets, five lines beside it on wide screens (only one set is ever shown) -->
+  <div class="ql st"><span>“The technical man must not be lost in his own technology;</span></div>
+  <div class="ql st"><span>he must be able to appreciate life, and life is art,</span></div>
+  <div class="ql st"><span>drama, music, and most importantly, people.”</span></div>
+  <div class="ql sd"><span>“The technical man must not be lost</span></div>
+  <div class="ql sd"><span>in his own technology; he must be</span></div>
+  <div class="ql sd"><span>able to appreciate life, and life is art,</span></div>
+  <div class="ql sd"><span>drama, music, and most importantly,</span></div>
+  <div class="ql sd"><span>people.”</span></div>
   <div class="who">Fazlur Rahman Khan<span class="role">Structural Engineer</span></div>
 </section>
 
@@ -750,20 +782,21 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
   </div>
 </section>
 
-<footer><span>        © 2026 GT PRASANTH ARVIND</span><span>STRUCTURAL DESIGN ENGINEER</span></footer>
+<footer><span>© <span data-year>2026</span> GT PRASANTH ARVIND</span><span>STRUCTURAL DESIGN ENGINEER</span></footer>
 
-<div id="lb"><button class="lb-x" type="button" aria-label="Close image">×</button><span class="nav prev">‹</span><img src="" alt=""><span class="nav next">›</span></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Enlarged image"><button class="lb-x" type="button" aria-label="Close image">×</button><button class="nav prev" type="button" aria-label="Previous image">‹</button><img src="" alt=""><button class="nav next" type="button" aria-label="Next image">›</button></div>
 
 <!-- self-hosted and version-pinned: three r128, GSAP 3.15.0 — no third-party CDN dependency -->
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/quote-site.js"></script>
 <script>
 /* ---- resilience: if CDN scripts failed, stub them and show content statically ---- */
 const hasFX = !!(window.gsap && window.ScrollTrigger);
 if(!hasFX){
-  window.gsap = window.gsap || {to:function(){return {};},from:function(){return {};},registerPlugin:function(){},set:function(){}};
-  window.ScrollTrigger = window.ScrollTrigger || {create:function(){return {};},update:function(){},refresh:function(){}};
+  window.gsap = {to:function(){return {};},from:function(){return {};},registerPlugin:function(){},set:function(){}};
+  window.ScrollTrigger = {create:function(){return {};},update:function(){},refresh:function(){}};
   document.documentElement.classList.add('no-fx');
   var tEl=document.getElementById('htrack');
   if(tEl){tEl.style.overflowX='auto';tEl.style.width='auto';}
@@ -771,8 +804,8 @@ if(!hasFX){
 gsap.registerPlugin(ScrollTrigger);
 if(ScrollTrigger.clearScrollMemory)ScrollTrigger.clearScrollMemory('manual');
 scrollTo(0,0);
-addEventListener('beforeunload',()=>scrollTo(0,0));
-addEventListener('load',()=>scrollTo(0,0));
+let pageOpen=false;                /* true once the welcome screen lifts */
+addEventListener('load',()=>{if(!pageOpen)scrollTo(0,0);});
 const mqMobile = matchMedia('(max-width: 820px)');
 let isMobile = mqMobile.matches;   /* live: re-read on rotate / resize */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -809,6 +842,12 @@ mqMobile.addEventListener('change', e => {
   w2.setAttribute('aria-label',words.join(' '));
   w2.innerHTML=words.map((w,i)=>'<span class="wd'+(i>=8?' nm':'')+'">'+w+'</span> ').join('');
   const wd=[...w2.querySelectorAll('.wd')];
+
+  /* the page behind the welcome screen stays still until it opens */
+  const hold=e=>{if(e.ctrlKey||e.metaKey)return;   /* zooming still works */
+    if(e.type!=='keydown'||['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))if(e.cancelable)e.preventDefault();};
+  ['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,hold,{passive:false}));
+  const release=()=>{['wheel','touchmove','keydown'].forEach(t=>removeEventListener(t,hold));scrollTo(0,0);pageOpen=true;};
 
   let ready=false,voiceDone=mode!=='first'&&mode!=='again',begun=mode==='plain'||mode==='skip',finished=false;
   const tryOpen=()=>{if(ready&&voiceDone&&begun)finish();};
@@ -940,7 +979,7 @@ mqMobile.addEventListener('change', e => {
     if(shown>=100){ready=true;clearInterval(iv);tryOpen();}
   },24);
   function finish(){
-    if(finished)return;finished=true;clearInterval(iv);
+    if(finished)return;finished=true;clearInterval(iv);release();
     if(hasFX){
       if(mode==='skip'&&swayFrame&&!reduced)swayFrame();   /* the finished frame sways gently, then the curtain lifts */
       gsap.to('#loader',{yPercent:-100,duration:1.05,ease:'power4.inOut',delay:mode==='skip'?(reduced?.15:.9):.05,
@@ -997,7 +1036,7 @@ function heroIn(){
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
   cam.position.set(0,0,7);
-  const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});}catch(e){return;}   /* no WebGL: no cloud, but everything after this must still run */
   const PR=Math.min(devicePixelRatio,isMobile?1.25:1.5);   /* dots stay crisp; far fewer pixels to fill */
   renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth,innerHeight);
@@ -1084,19 +1123,30 @@ function heroIn(){
     t.g.setAttribute('transform',`translate(${t.x} ${t.gy}) scale(${t.sc} ${t.sc*k||1e-4})`);t.g.style.opacity=k;});
   const start=hasFX&&!reduced?0:1;
 
-  /* Fazlur Khan — framed tube, elevation: close-spaced columns rise, each floor's spandrel runs across, then the trees */
-  const A=document.querySelector('.q-khan .qdraw');
-  if(A){
-    const x0=110,x1=290,y0=40,y1=770,NC=16,NF=44,cols=[],flrs=[];
-    for(let i=0;i<=NC;i++){const x=x0+(x1-x0)*i/NC;cols.push(mk(A,'line',{class:(i==0||i==NC)?'o':'c',x1:x,x2:x,y1:y1,y2:y1}));}
-    for(let j=0;j<=NF;j++){const y=y1-(y1-y0)*j/NF;flrs.push(mk(A,'line',{class:j==NF?'o':'f',x1:x0,x2:x0,y1:y,y2:y}));}
-    mk(A,'line',{class:'o',x1:20,x2:380,y1:y1,y2:y1});
-    const tr=trees(A,[['pine',48,1],['round',84,.78],['leaf',316,.9],['pine',348,.72],['round',374,.6]],y1);
-    const draw=p=>{
-      cols.forEach(c=>c.setAttribute('y2',y1-(y1-y0)*Math.min(1,p*1.15)));
-      flrs.forEach((f,j)=>{const t=cl((p*1.15-j/NF)*8);f.setAttribute('x2',x0+(x1-x0)*t);});
-      grow(tr,p,.68);};
-    A.parentNode.__draw=draw;draw(start);
+  /* Fazlur Khan — a building site: a short time-lapse that slows to real time, then work carries on.
+     It is built only when the visitor comes near it, runs only while it is on screen, and is a still picture
+     when motion is reduced or the animation library is missing. */
+  const A=document.querySelector('.q-khan');
+  if(A&&window.QuoteSite){
+    const [base,live]=A.querySelectorAll('.qdraw'),still=!hasFX||reduced;let S=null,sig='',raf=0,last=0,go=false,vis=false,slow=0,seen=0;
+    /* measure the screen and lay the site out to fit; again whenever its size changes, carrying the clock over */
+    const fit=()=>{const box=base.getBoundingClientRect(),px=box.height/800,W=A.clientWidth;if(!px||!W)return;
+      const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches,m=innerWidth<821?6:26,cx=side?.31:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
+      const at=S&&S.state();base.replaceChildren();live.replaceChildren();
+      const a=A.querySelector('.ql').getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14;
+      S=QuoteSite(base,live,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,y1>y0+20?[y0,y1]:undefined);
+      if(still)S.seek(34);else if(at)S.restore(at);else S.reset();};
+    let rz;const build=()=>{if(S)return;fit();if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,120);}).observe(A);};
+    const loop=n=>{const gap=n-last;last=n;S.tick(Math.min(.1,gap/1000));
+      /* a phone that cannot keep up loses the small extras first, not its smoothness */
+      if(gap<250){seen++;if(gap>27)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
+      raf=requestAnimationFrame(loop);};
+    const run=()=>{cancelAnimationFrame(raf);window.__siteOn=!!(S&&go&&vis&&!still);if(window.__siteOn){last=performance.now();raf=requestAnimationFrame(loop);}};
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();build();run();}},{rootMargin:'120% 0px'}).observe(A);
+      new IntersectionObserver(([e])=>{vis=e.intersectionRatio>0;run();},{threshold:[0,.01]}).observe(A);
+    }else{vis=true;build();}
+    A.__play=()=>{build();go=true;run();};
   }
 
   /* Mies van der Rohe — glass curtain wall: floor edges bottom-up, mullions run up the face, lobby, trees, one glint */
@@ -1165,8 +1215,11 @@ function splitWords(p){
      its drawing builds and the lines rise in, once */
   document.querySelectorAll('.quote').forEach(q=>{
     const play=()=>{
-      gsap.to(q.querySelectorAll('.ql span'),{y:0,...MOTION.text,delay:.15});
+      const lines=[...q.querySelectorAll('.ql span')],shown=lines.filter(l=>l.offsetParent);
+      const other=lines.filter(l=>!l.offsetParent);if(other.length)gsap.set(other,{y:0});   /* the set of lines meant for the other screen shape */
+      gsap.to(shown,{y:0,...MOTION.text,delay:.15});
       gsap.to(q.querySelector('.who'),{opacity:1,...MOTION.fade,delay:.8});
+      if(q.__play)q.__play();
       if(q.__draw&&!reduced){const o={p:0};gsap.to(o,{p:1,duration:2.8,ease:'power2.inOut',onUpdate:()=>q.__draw(o.p)});}
     };
     ScrollTrigger.create({trigger:q,start:'top 65%',once:true,onEnter:play});   /* starts as the quote slides in (about a third on screen), so it is playing by the time it is centred */
@@ -1264,10 +1317,11 @@ function splitWords(p){
   let mx=-999,my=-999,scrollV=0,lastY=scrollY;
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
   addEventListener('scroll',()=>{scrollV=scrollY-lastY;lastY=scrollY;},{passive:true});
-  const GRID=56;
+  const GRID=56;let skip=false;
   (function frame(){
     requestAnimationFrame(frame);
     if(document.hidden)return;      /* don't burn battery in a background tab */
+    if(window.__siteOn&&(skip=!skip))return;   /* half rate behind the building site, which needs the time */
     ctx.clearRect(0,0,W,H);
     if(mx>-500&&!isMobile){
       const R=260;
@@ -1373,11 +1427,18 @@ function splitWords(p){
 (function(){
   const box=document.getElementById('lb'),im=box.querySelector('img');
   const imgs=[...document.querySelectorAll('.ak-card img, .sheet img, .bim img')];
-  let idx=0;
-  function show(i){idx=(i+imgs.length)%imgs.length;im.src=imgs[idx].src;box.classList.add('open');
-    document.body.style.overflow='hidden';}
-  function hide(){box.classList.remove('open');document.body.style.overflow='';}
-  imgs.forEach((el,i)=>el.addEventListener('click',()=>show(i)));
+  let idx=0,from=null;
+  function show(i){idx=(i+imgs.length)%imgs.length;im.src=imgs[idx].src;im.alt=imgs[idx].alt;
+    if(!box.classList.contains('open')){
+      from=document.activeElement;const gap=innerWidth-document.documentElement.clientWidth;   /* keep the page from shifting when the scrollbar goes */
+      document.body.style.overflow='hidden';if(gap)document.body.style.paddingRight=gap+'px';
+      box.classList.add('open');box.querySelector('.lb-x').focus({preventScroll:true});}}
+  function hide(){box.classList.remove('open');document.body.style.overflow=document.body.style.paddingRight='';
+    if(from&&from.focus)from.focus({preventScroll:true});from=null;}
+  imgs.forEach((el,i)=>{const card=el.closest('[data-cursor]')||el;
+    card.addEventListener('click',()=>show(i));
+    card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Enlarge: '+el.alt);
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i);}});});
   box.querySelector('.lb-x').addEventListener('click',e=>{e.stopPropagation();hide();});
   box.querySelector('.prev').addEventListener('click',e=>{e.stopPropagation();show(idx-1);});
   box.querySelector('.next').addEventListener('click',e=>{e.stopPropagation();show(idx+1);});
@@ -1387,6 +1448,7 @@ function splitWords(p){
     if(e.key==='Escape')hide();
     if(e.key==='ArrowLeft')show(idx-1);
     if(e.key==='ArrowRight')show(idx+1);
+    if(e.key==='Tab'){const B=[...box.querySelectorAll('button')],k=B.indexOf(document.activeElement);e.preventDefault();B[(k+(e.shiftKey?-1:1)+B.length)%B.length].focus();}
   });
 })();
 </script>
