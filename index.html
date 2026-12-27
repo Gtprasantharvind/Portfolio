@@ -194,6 +194,14 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 .quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px;position:relative;z-index:1}
 .quote{position:relative;overflow:hidden}
 .quote .ql,.quote .who{position:relative;z-index:1}
+/* slow zone: each quote gets extra scrolling room (--room, in screens) and stays in view while it is used up.
+   The script below eases it, so the page slows down and picks up again instead of stopping dead */
+.qslow{position:relative;z-index:2}
+.qslow.on{height:calc((1 + var(--room))*100vh);height:calc((1 + var(--room))*100svh)}
+.qslow.on>.quote{position:sticky;top:0;will-change:transform}
+/* the drifting dots, their lines and the cursor grid step aside while a quote is on screen */
+#bgfx{transition:opacity .8s ease}
+.quiet-bg #bgfx{opacity:0}
 /* drawings behind the quotes: a building site at work (Khan, assets/quote-site.js), a glass curtain wall (Mies) */
 .qdraw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:86%;width:auto;pointer-events:none;z-index:0}
 .qdraw line,.qdraw path,.qdraw rect{fill:none;stroke:var(--accent);vector-effect:non-scaling-stroke}
@@ -593,7 +601,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 </section>
 
 <!-- QUOTE 1 -->
-<section class="quote q-khan">
+<div class="qslow" data-slow="2" data-slow-phone="1.5"><section class="quote q-khan">
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <svg class="qdraw live" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <!-- three lines over the building on phones and tablets, five lines beside it on wide screens (only one set is ever shown) -->
@@ -606,7 +614,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
   <div class="ql sd"><span>drama, music, and most importantly,</span></div>
   <div class="ql sd"><span>people.”</span></div>
   <div class="who">Fazlur Rahman Khan<span class="role">Structural Engineer</span></div>
-</section>
+</section></div>
 
 <!-- ETABS -->
 <section id="etabs" data-ch="02">
@@ -710,12 +718,12 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 
 
 <!-- QUOTE 2 -->
-<section class="quote q-mies">
+<div class="qslow" data-slow="1" data-slow-phone="1"><section class="quote q-mies">
   <svg class="qdraw" viewBox="0 0 400 800" aria-hidden="true"></svg>
   <div class="ql"><span>“Architecture is the will of an epoch</span></div>
   <div class="ql"><span>translated into space.”</span></div>
   <div class="who">Mies van der Rohe<span class="role">Architect</span></div>
-</section>
+</section></div>
 
 <!-- BIM COORDINATION -->
 <section id="bst" data-ch="05">
@@ -1141,7 +1149,7 @@ function heroIn(){
       /* a phone that cannot keep up loses the small extras first, not its smoothness */
       if(gap<250){seen++;if(gap>27)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
       raf=requestAnimationFrame(loop);};
-    const run=()=>{cancelAnimationFrame(raf);window.__siteOn=!!(S&&go&&vis&&!still);if(window.__siteOn){last=performance.now();raf=requestAnimationFrame(loop);}};
+    const run=()=>{cancelAnimationFrame(raf);if(S&&go&&vis&&!still){last=performance.now();raf=requestAnimationFrame(loop);}};
     if('IntersectionObserver' in window){
       new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();build();run();}},{rootMargin:'120% 0px'}).observe(A);
       new IntersectionObserver(([e])=>{vis=e.intersectionRatio>0;run();},{threshold:[0,.01]}).observe(A);
@@ -1172,6 +1180,48 @@ function heroIn(){
       grow(tr,p,.6);};
     C.parentNode.__draw=draw;draw(start);
   }
+})();
+
+/* ================= slow scroll around the quotes =================
+   Amounts are on the two .qslow wrappers: data-slow (and data-slow-phone) = extra screens of scrolling.
+   Nothing takes over the wheel or the finger. The quote is sticky, and a small shift is added on top so its speed
+   eases from normal, down to CRAWL of normal at the centre, and back. The drawings still run on their own clock. */
+(function(){
+  if(reduced)return;                              /* reduced motion: plain scrolling */
+  const CRAWL=.05,EASE=.2,N=40;
+  const speedLoss=x=>{const e=Math.min(x,1-x)/EASE;return (1-CRAWL)*(e>=1?1:e*e*(3-2*e));};   /* 0..1 along the zone */
+  const sum=[0];for(let i=1;i<=400;i++)sum[i]=sum[i-1]+speedLoss((i-.5)/400)/400;
+  const total=sum[400],lost=x=>{const q=Math.max(0,Math.min(1,x))*400,i=Math.min(399,Math.floor(q));return sum[i]+(sum[i+1]-sum[i])*(q-i);};
+  document.querySelectorAll('.qslow').forEach(box=>{
+    const q=box.firstElementChild;let room=0,L=0,anim=null,busy=false;
+    /* w = pixels scrolled since the wrapper reached the top of the screen */
+    const shift=w=>{const x=(w-room/2)/L+.5;return lost(x)*L-Math.max(0,Math.min(room,w));};
+    const place=()=>{busy=false;if(room&&!anim){const w=-box.getBoundingClientRect().top;q.style.transform=Math.abs(w-room/2)<L/2?'translate3d(0,'+shift(w).toFixed(1)+'px,0)':'';}};
+    const fit=()=>{
+      const n=+(innerWidth<821?box.dataset.slowPhone:box.dataset.slow);if(anim){anim.cancel();anim=null;}q.style.transform='';
+      box.classList.remove('on');const h=q.offsetHeight;
+      if(!n||h>innerHeight*1.12){room=0;return;}   /* a quote taller than the screen must scroll normally */
+      box.style.setProperty('--room',n);box.classList.add('on');room=box.offsetHeight-h;L=room/total;
+      /* where the browser can, the shift runs in step with the scroll itself; otherwise it follows scroll events */
+      if('ViewTimeline' in window&&q.animate){try{
+        const a=(L-room)/2,K=[];for(let i=0;i<=N;i++){const w=-a+L*i/N;K.push({transform:'translate3d(0,'+shift(w).toFixed(2)+'px,0)'});}
+        anim=q.animate(K,{fill:'both',timeline:new ViewTimeline({subject:box,axis:'block'}),rangeStart:'contain '+(-a)+'px',rangeEnd:'contain calc(100% + '+a+'px)'});
+      }catch(e){anim=null;}}
+      place();};
+    addEventListener('scroll',()=>{if(!busy&&!anim){busy=true;requestAnimationFrame(place);}},{passive:true});
+    let lw=innerWidth,lh=innerHeight,t;
+    addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{
+      if(innerWidth===lw&&Math.abs(innerHeight-lh)<130)return;   /* a phone's address bar sliding away is not a new screen */
+      lw=innerWidth;lh=innerHeight;fit();if(hasFX)ScrollTrigger.refresh();},150);});
+    fit();
+  });
+})();
+/* the background steps aside while a quote fills at least a third of the screen */
+(function(){
+  if(!('IntersectionObserver' in window))return;const seen=new Set();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>e.intersectionRatio>=.33?seen.add(e.target):seen.delete(e.target));
+    document.documentElement.classList.toggle('quiet-bg',seen.size>0);},{threshold:[0,.33,.5]});
+  document.querySelectorAll('.quote').forEach(q=>io.observe(q));
 })();
 
 /* ================= split helper ================= */
@@ -1222,7 +1272,7 @@ function splitWords(p){
       if(q.__play)q.__play();
       if(q.__draw&&!reduced){const o={p:0};gsap.to(o,{p:1,duration:2.8,ease:'power2.inOut',onUpdate:()=>q.__draw(o.p)});}
     };
-    ScrollTrigger.create({trigger:q,start:'top 65%',once:true,onEnter:play});   /* starts as the quote slides in (about a third on screen), so it is playing by the time it is centred */
+    ScrollTrigger.create({trigger:q.parentNode,start:'top 65%',once:true,onEnter:play});   /* starts as the quote slides in (about a third on screen), so it is playing by the time it is centred */
   });
 
   /* BIM block: render and model views rise in */
@@ -1317,11 +1367,11 @@ function splitWords(p){
   let mx=-999,my=-999,scrollV=0,lastY=scrollY;
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
   addEventListener('scroll',()=>{scrollV=scrollY-lastY;lastY=scrollY;},{passive:true});
-  const GRID=56;let skip=false;
+  const GRID=56;let rest=0;
   (function frame(){
     requestAnimationFrame(frame);
     if(document.hidden)return;      /* don't burn battery in a background tab */
-    if(window.__siteOn&&(skip=!skip))return;   /* half rate behind the building site, which needs the time */
+    if(document.documentElement.classList.contains('quiet-bg')){if(++rest>70)return;}else rest=0;   /* faded out behind a quote: stop drawing, the quote's animation needs the time */
     ctx.clearRect(0,0,W,H);
     if(mx>-500&&!isMobile){
       const R=260;
