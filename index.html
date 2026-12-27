@@ -122,7 +122,8 @@ section,footer{position:relative;z-index:2}
 .no-fx #loader.gated .tag,.no-fx #loader.gated .bar,.no-fx #loader.gated .ld-hello{opacity:1}
 
 /* ---------- custom cursor ---------- */
-#cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
+#cur{position:fixed;z-index:900;width:10px;height:10px;border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s,opacity .15s}
+#cur.off{opacity:0}   /* the ring shows a word: the dot would cover its middle letters */
 #cur-ring{position:fixed;z-index:899;width:38px;height:38px;border-radius:50%;border:1px solid rgba(86,200,240,.5);pointer-events:none;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-family:var(--m);font-size:0;letter-spacing:.14em;color:#06222e;transition:width .25s,height .25s,font-size .25s,background .25s}
 #cur-ring.me{border-color:#ff8a90;width:30px;height:30px}   /* over the engineer in the architecture quote: he can be clicked */
 #cur-ring.big{width:86px;height:86px;background:var(--accent);border-color:var(--accent);font-size:10px}
@@ -136,8 +137,9 @@ section,footer{position:relative;z-index:2}
 #topbar a,#topbar>div{pointer-events:auto}
 .tb-right{display:flex;align-items:center;gap:10px}
 /* scrim so body copy passing beneath the bar stays legible instead of colliding */
-#chrome-bg{display:none;position:fixed;top:0;left:0;right:0;height:96px;z-index:119;pointer-events:none;
+#chrome-bg{position:fixed;top:0;left:0;right:0;height:96px;z-index:119;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,9,12,.94) 0%,rgba(7,9,12,.86) 46%,rgba(7,9,12,0) 100%)}
+@media(min-width:821px){#chrome-bg{transition:opacity .5s}.quiet-bg #chrome-bg,#chrome-bg.clear{opacity:0}}   /* nothing passes under the name at the very top, or while a quote is on screen */
 #brand b{color:var(--text)}#brand i{color:var(--accent);font-style:normal}
 #counter{bottom:26px;left:30px;transition:opacity .25s,transform .25s}
 #counter b{color:var(--accent);font-size:15px}
@@ -258,6 +260,8 @@ h2.ch-title .serif{text-transform:none;font-weight:400;color:#9fb6c4}
 #models3d{padding:16vh 0;position:relative;overflow:hidden;border-top:1px solid var(--line)}
 #models3d .bignum{position:absolute;right:-2vw;top:6vh;font-size:clamp(160px,30vw,420px);font-weight:700;color:transparent;-webkit-text-stroke:1.5px rgba(86,200,240,.14);line-height:.8;pointer-events:none}
 .m3d-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-top:26px}
+.on-touch{display:none}
+@media(hover:none){.on-touch{display:inline}.on-mouse{display:none}}
 .m3d-head p{margin:0;max-width:620px;color:var(--muted)}
 .m3d-play{background:none;color:var(--text);font-family:var(--d);cursor:pointer}
 .m3d-play svg{color:var(--accent)}
@@ -408,7 +412,6 @@ footer{padding:28px 30px;border-top:1px solid var(--line);display:flex;justify-c
 @media(hover:none){.sheet .cap{opacity:1}}
 
 @media(max-width:820px){
-  #chrome-bg{display:block}
   #topbar{top:calc(12px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));gap:8px}
   #brand{font-size:9.5px;letter-spacing:.08em}
   #contact-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:9.5px;letter-spacing:.08em}
@@ -564,7 +567,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 <canvas id="bgfx"></canvas>
 <div id="cur"></div><div id="cur-ring"></div>
 <div id="progress"></div>
-<div id="chrome-bg" aria-hidden="true"></div>
+<div id="chrome-bg" class="clear" aria-hidden="true"></div>
 <div id="topbar">
   <div class="chrome" id="brand"><b>GT</b><i>·</i>PRASANTH ARVIND</div>
   <div class="tb-right">
@@ -673,7 +676,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
     <h2 class="ch-title"><span class="h-line"><span class="w">Built in ETABS,</span></span>
     <span class="h-line"><span class="w serif">explore in 3D</span></span></h2>
     <div class="m3d-head">
-      <p>Seven of my ETABS models, drawn as particles from the model itself and coloured storey by storey. Hover a card to watch the building assemble, with the gravity load path running down to the foundation; click it to orbit and explore.</p>
+      <p>Seven of my ETABS models, drawn as particles from the model itself and coloured storey by storey. <span class="on-mouse">Hover a card to watch the building assemble, with the gravity load path running down to the foundation; click it to orbit and explore.</span><span class="on-touch">Tap a card to watch the building assemble, with the gravity load path running down to the foundation; tap it again to orbit and explore.</span></p>
       <button class="btn btn-line magnet m3d-play" type="button" data-ps-play="ps-models" data-cursor="PLAY"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Play all as one sequence</button>
     </div>
     <style>ps-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--psc-gap,28px)}
@@ -860,6 +863,7 @@ mqMobile.addEventListener('change', e => {
   /* the page behind the welcome screen stays still until it opens */
   const hold=e=>{if(e.ctrlKey||e.metaKey)return;   /* zooming still works */
     if(e.type==='keydown'&&e.target.closest&&e.target.closest('.ld-b'))return;   /* so does the space key on the buttons */
+    if(e.type==='keydown'&&e.key==='Tab'){if(begun&&e.cancelable)e.preventDefault();return;}   /* the page behind is not reachable yet */
     if(e.type!=='keydown'||['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))if(e.cancelable)e.preventDefault();};
   ['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,hold,{passive:false}));
   const release=()=>{['wheel','touchmove','keydown'].forEach(t=>removeEventListener(t,hold));scrollTo(0,0);pageOpen=true;};
@@ -1022,8 +1026,8 @@ function heroIn(){
   (function loop(){rx+=(x-rx)*.14;ry+=(y-ry)*.14;
     ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
   document.querySelectorAll('[data-cursor]').forEach(el=>{
-    el.addEventListener('mouseenter',()=>{ring.classList.add('big');ring.textContent=el.dataset.cursor;});
-    el.addEventListener('mouseleave',()=>{ring.classList.remove('big');ring.textContent='';});
+    el.addEventListener('mouseenter',()=>{ring.classList.add('big');dot.classList.add('off');ring.textContent=el.dataset.cursor;});
+    el.addEventListener('mouseleave',()=>{ring.classList.remove('big');dot.classList.remove('off');ring.textContent='';});
   });
 })();
 
@@ -1180,11 +1184,14 @@ function heroIn(){
     const step=()=>{if(gliding!==job)return;const u=Math.min(1,(now()-t0)/ms),w=from+(to-from)*curve(u),cur=b.at();
       b.go(to>from?Math.max(w,Math.min(cur,to)):Math.min(w,Math.max(cur,to)));
       if(u<1)requestAnimationFrame(step);else{gliding=null;done();}};step();};
-  const hold=b=>{held=b;forget(b);b.box.classList.add('held');b.go(b.room()/2);};
+  let holdT=0,pushT=0;   /* when the quote was centred, when the last whole scroll was counted */
+  const hold=b=>{held=b;holdT=now();forget(b);b.box.classList.add('held');b.go(b.room()/2);};
   const release=b=>{forget(b);b.box.classList.remove('held');b.free=true;if(held===b)held=null;};
   const leave=(b,dir)=>{release(b);const r=b.room(),h=innerHeight;b.go(dir>0?r:0);glide(b,dir>0?r+h:-h,LEAVE,ease,()=>{});};
+  /* somebody who keeps scrolling without a pause is never trapped: half a second shows the note, one more second leads on */
+  const waited=()=>!!held&&!gliding&&(held.count?now()-pushT>1000:now()-holdT>500);
   /* one whole scroll was made while a quote is held */
-  const push=dir=>{const b=held;if(!b||gliding)return;if(b.count&&b.dir===dir){leave(b,dir);return;}
+  const push=dir=>{const b=held;if(!b||gliding)return;pushT=now();if(b.count&&b.dir===dir){leave(b,dir);return;}
     b.count=1;b.dir=dir;b.hint.textContent=(touch?'Swipe':'Scroll')+' again to '+(dir>0?'continue ↓':'go back ↑');b.hint.classList.add('show');clearTimeout(b.timer);b.timer=setTimeout(()=>forget(b),FORGET);};
   let touch=matchMedia('(hover:none)').matches;
   addEventListener('scroll',()=>{
@@ -1201,7 +1208,10 @@ function heroIn(){
     byHand();touch=false;
     const fading=low&&low<peak*.5,fresh=t-last>PAUSE||(fading&&t-born>300&&d>low*2.5&&d>30);last=t;if(fresh){born=t;sum=peak=low=0;done=false;wheel.mine=!!held&&!gliding;}
     if(d>=peak){peak=d;low=0;}else low=low?Math.min(low,d):d;
+    const steady=t-born>500&&d>=peak*.5&&(!low||low>=peak*.5);                 /* still turning at full strength: not the fading tail of a swipe */
+    if(steady&&!held&&!gliding)wheel.mine=false;
     if((held||gliding||wheel.mine)&&e.cancelable)e.preventDefault();          /* also the tail of the scroll that led away */
+    if(steady&&waited()){done=true;push(dir);return;}
     if(!held||gliding||!wheel.mine||done)return;sum+=d*dir;if(Math.abs(sum)>=12){done=true;push(sum>0?1:-1);}};
   /* finger */
   let sy=0,used=true;
@@ -1209,7 +1219,7 @@ function heroIn(){
   const move=e=>{byHand();if(!(held||gliding))return;if(e.cancelable&&e.touches.length===1)e.preventDefault();if(used||e.touches.length>1)return;const d=sy-e.touches[0].clientY;if(Math.abs(d)>=34){used=true;push(d>0?1:-1);}};
   const end=()=>{touching=false;used=true;dispatchEvent(new Event('scroll'));};
   const key=e=>{const dir=KEYS[e.key]&&(e.key===' '&&e.shiftKey?-1:KEYS[e.key]);if(!dir||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)&&e.key===' ')return;byHand();
-    if(held||gliding){e.preventDefault();if(!e.repeat)push(dir);}};
+    if(held||gliding){e.preventDefault();if(!e.repeat||waited())push(dir);}};
   addEventListener('touchstart',start,{passive:true});addEventListener('touchmove',move,{passive:false});addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',end,{passive:true});addEventListener('keydown',key);
   addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href^="#"]')){user=false;if(held)release(held);gliding=null;boxes.forEach(b=>{b.free=true;});}},true);
   /* the wheel is only listened to closely while a quote is near, so the rest of the page scrolls at full speed */
@@ -1352,7 +1362,8 @@ function splitWords(p){
   let maxS=1;const measure=()=>{const h=document.documentElement;maxS=Math.max(1,h.scrollHeight-h.clientHeight);};
   measure();addEventListener('resize',measure);addEventListener('load',measure);
   if(window.ScrollTrigger&&ScrollTrigger.addEventListener)ScrollTrigger.addEventListener('refresh',measure);
-  addEventListener('scroll',()=>{bar.style.transform='scaleX('+(scrollY/maxS)+')';},{passive:true});
+  const fade=document.getElementById('chrome-bg');
+  addEventListener('scroll',()=>{fade.classList.toggle('clear',scrollY<60);bar.style.transform='scaleX('+(scrollY/maxS)+')';},{passive:true});
 })();
 
 /* ================= interactive background: drifting nodes + cursor-lit grid ================= */
@@ -1482,8 +1493,8 @@ function splitWords(p){
 (function(){
   const box=document.getElementById('lb'),im=box.querySelector('img');
   const imgs=[...document.querySelectorAll('.ak-card img, .sheet img, .bim img')];
-  let idx=0,from=null;
-  function show(i){idx=(i+imgs.length)%imgs.length;im.src=imgs[idx].src;im.alt=imgs[idx].alt;
+  let set=imgs,idx=0,from=null;
+  function show(i,from3d){if(from3d!==undefined)set=from3d||imgs;idx=(i+set.length)%set.length;im.src=set[idx].src;im.alt=set[idx].alt;
     if(!box.classList.contains('open')){
       from=document.activeElement;const gap=innerWidth-document.documentElement.clientWidth;   /* keep the page from shifting when the scrollbar goes */
       document.body.style.overflow='hidden';if(gap)document.body.style.paddingRight=gap+'px';
@@ -1491,9 +1502,15 @@ function splitWords(p){
   function hide(){box.classList.remove('open');document.body.style.overflow=document.body.style.paddingRight='';
     if(from&&from.focus)from.focus({preventScroll:true});from=null;}
   imgs.forEach((el,i)=>{const card=el.closest('[data-cursor]')||el;
-    card.addEventListener('click',()=>show(i));
+    card.addEventListener('click',()=>show(i,null));
     card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Enlarge: '+el.alt);
-    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i);}});});
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i,null);}});});
+  /* 3D model cards in a browser without 3D: open the still pictures here instead */
+  const cards3=[...document.querySelectorAll('.psc-card')],pics3=cards3.map(c=>c.querySelector('img'));
+  let can=null;const no3d=()=>{if(can===null)try{can=!!document.createElement('canvas').getContext('webgl2');}catch(e){can=false;}return !can;};
+  const still=i=>e=>{if(!no3d())return;e.preventDefault();e.stopImmediatePropagation();show(i,pics3);};
+  cards3.forEach((c,i)=>c.addEventListener('click',still(i),true));
+  document.querySelectorAll('.m3d-play').forEach(b=>b.addEventListener('click',still(0),true));
   box.querySelector('.lb-x').addEventListener('click',e=>{e.stopPropagation();hide();});
   box.querySelector('.prev').addEventListener('click',e=>{e.stopPropagation();show(idx-1);});
   box.querySelector('.next').addEventListener('click',e=>{e.stopPropagation();show(idx+1);});
