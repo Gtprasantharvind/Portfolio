@@ -1,0 +1,11 @@
+{
+  "name": "gt-portfolio-pdfs",
+  "private": true,
+  "description": "Builds the CV and portfolio PDFs with live experience figures",
+  "dependencies": {
+    "docx": "^9.5.1",
+    "@fontsource/lato": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1"
+  }
+}

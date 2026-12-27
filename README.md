@@ -11,10 +11,12 @@ Structural analysis and design of multi-storey RCC buildings — ETABS, SAFE, IS
 |---|---|
 | `index.html` | The full one-page portfolio — hero, profile, structural analysis & design (AK Consultant towers, key numbers, projects handled), drawing sheets, BIM coordination (Blue Sky Tower), experience, contact. All CSS and JS are inline in this file. |
 | `assets/` | Renders, drawing sheets, ETABS captures, cutaways. `og.jpg` is the link-preview image (1200×630). |
-| `assets/voice/*.mp3` | Six welcome greetings played after "Tap to begin" — Good morning / afternoon / evening, each as "welcome" (first visit) or "welcome again" (back after 6+ hours). Google AI Studio (Gemini TTS, voice Algieba, refined-British style prompt), with an original start-up chime and light "AI system" finish. Word timings for the on-screen sync live in `index.html` (`TIMES`). |
+| `assets/voice/*.mp3` | Six welcome greetings played after "Tap to begin" — Good morning / afternoon / evening, each as "welcome" (first visit) or "welcome again" (back after 2+ hours; a return within 2 hours shows the building-frame loading screen instead). Google AI Studio (Gemini TTS, voice Algieba, refined-British style prompt), with an original start-up chime and light "AI system" finish. Word timings for the on-screen sync live in `index.html` (`TIMES`). |
 | `assets/vendor/` | Self-hosted three.js r128 and GSAP 3.15.0 + ScrollTrigger — pinned, no third-party CDN at runtime. |
-| `GT_Prasanth_Arvind_CV.pdf` | Downloadable CV (linked from the hero and the contact block). |
-| `GT_Prasanth_Arvind_Portfolio.pdf` | Long-form portfolio PDF (15 pages, structural work first). |
+| `GT_Prasanth_Arvind_CV.pdf` | Downloadable CV (linked from the hero and the contact block). Built automatically — see below. |
+| `GT_Prasanth_Arvind_Portfolio.pdf` | Long-form portfolio PDF (15 pages, structural work first). Built automatically — see below. |
+| `_pdf-src/` | Sources for both PDFs: `cv/build_cv.js` (Word CV → PDF via LibreOffice), `portfolio/portfolio.template.html` (→ PDF via Chromium), `experience.js` (the live experience figures), `build.sh`. Not published on the site (Jekyll skips `_` folders). |
+| `.github/workflows/refresh-pdfs.yml` | Daily job that rebuilds both PDFs when the experience figures change. |
 
 ## Stack
 
@@ -23,6 +25,16 @@ Plain static HTML/CSS/JS — no build step, no dependencies to install.
 - **three.js r128** — the particle tower in the hero
 - **GSAP 3.15 + ScrollTrigger** — scroll-driven reveals, the pinned word-reveal, the sideways gallery
 - **Google Fonts** — Space Grotesk, Lora, JetBrains Mono (the only remaining external request)
+
+## Live experience figures in the PDFs
+
+The website works out the experience figures from today's date (AK Consultant from 1 Nov 2024, plus 12 months at GRJ Builders).
+The PDFs follow the same rule: every day at 00:11 India time the **Refresh CV and portfolio PDFs** action compares today's figures
+with `_pdf-src/figures.json`. When they differ — on the 1st of each month — it rebuilds both PDFs and commits them, so the
+downloads always match the site. Editing anything in `_pdf-src/` also triggers a rebuild, and it can be run by hand from the Actions tab.
+
+To change the CV or portfolio text, edit `_pdf-src/cv/build_cv.js` or `_pdf-src/portfolio/portfolio.template.html` — not the PDFs.
+If the experience rule ever changes, change it in both `index.html` and `_pdf-src/experience.js`.
 
 ## Running locally
 

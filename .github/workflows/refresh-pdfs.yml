@@ -1,0 +1,69 @@
+# Keeps the CV and portfolio PDFs on the site in step with the live experience figures.
+# Every day it works out the figures from the date (India time). Only when they differ from the
+# ones the PDFs were built with (on the 1st of each month) does it rebuild both PDFs and commit them.
+# It also rebuilds whenever the PDF templates in _pdf-src/ change, and can be run by hand.
+name: Refresh CV and portfolio PDFs
+
+on:
+  schedule:
+    - cron: '41 18 * * *'        # 00:11 India time, every day
+  push:
+    branches: [main]
+    paths: ['_pdf-src/**', '.github/workflows/refresh-pdfs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-pdfs
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Have the figures changed?
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          node _pdf-src/experience.js --check >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed == 'true'
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.changed == 'true'
+        with: { python-version: '3.12' }
+
+      - name: Install tools
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-writer fonts-crosextra-carlito
+          (cd _pdf-src && npm install --no-audit --no-fund)
+          pip install --quiet playwright pikepdf pillow
+          python3 -m playwright install --with-deps chromium
+
+      - name: Build the PDFs
+        if: steps.check.outputs.changed == 'true'
+        run: _pdf-src/build.sh
+
+      - name: Commit the new PDFs
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GT_Prasanth_Arvind_CV.pdf GT_Prasanth_Arvind_Portfolio.pdf _pdf-src/figures.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "PDFs: experience now $(node -p "require('./_pdf-src/figures.json').totalLong")"
+          git push
+          # ask GitHub Pages to publish the new files straight away
+          curl -s -o /dev/null -w "Pages build requested: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
