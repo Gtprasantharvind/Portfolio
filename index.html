@@ -801,7 +801,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/quote-site.js"></script>
-<script src="assets/quote-arch.js?v=2"></script>
+<script src="assets/quote-arch.js?v=3"></script>
 <script>
 /* ---- resilience: if CDN scripts failed, stub them and show content statically ---- */
 const hasFX = !!(window.gsap && window.ScrollTrigger);
@@ -841,8 +841,12 @@ mqMobile.addEventListener('change', e => {
   addEventListener('pagehide',touch);document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();});
   const mode=!hasFX?'plain':(last&&NOW-last<AGAIN)?'again':'first';
   window.__gtBuild=(mode==='first'&&!last&&!reduced);   /* the hero tower rises floor by floor only on the very first visit */
-  /* somebody who has been here before finds another day in the city of the architecture quote: for now a rainy one */
-  window.__gtRain=/[?&]day=rain\b/.test(location.search)||last>0&&!/[?&]day=first\b/.test(location.search);   /* ?day=rain or ?day=first shows one of them on purpose */
+  /* the day in the city of the architecture quote: the first visit always gets the plain one; later visits get another one,
+     picked at random but never the same twice in a row (with two of them they simply take turns). ?day=rain or ?day=first shows one on purpose */
+  const DAYS=['plain','rain'],asked=(/[?&]day=(rain|first)\b/.exec(location.search)||[])[1];
+  let was='plain';try{was=localStorage.getItem('gt-day')||was;}catch(e){}
+  const others=DAYS.filter(d=>d!==was);
+  window.__gtDay=asked?(asked==='rain'?'rain':'plain'):last>0?others[Math.floor(Math.random()*others.length)]:'plain';
   const variant=part+(mode==='again'?'-again':'');
   /* word timings (seconds into each clip), measured from the recordings */
   const TIMES={"morning":{"tod":1.2,"welcome":2.24,"again":null,"words":[3.48,3.66,4.18,4.74,5.1,5.46,5.84,6.16,6.64,7.54,7.86],"lines":[[12.83,9.03,9.21,9.35,10.19,10.33,10.45,10.67,11.13,11.51,11.75,12.11,12.41,12.57],[17.01,13.33,13.63,13.75,13.91,14.95,15.13,15.33,15.59,15.71,16.01,16.53]]},"afternoon":{"tod":1.26,"welcome":2.38,"again":null,"words":[3.76,3.9,4.46,5.02,5.36,5.74,6.22,6.58,7.06,7.88,8.28],"lines":[[13.36,9.56,9.74,9.88,10.72,10.86,10.98,11.2,11.66,12.04,12.28,12.64,12.94,13.1],[17.54,13.86,14.16,14.28,14.44,15.48,15.66,15.86,16.12,16.24,16.54,17.06]]},"evening":{"tod":1.26,"welcome":2.36,"again":null,"words":[3.78,3.94,4.5,5.1,5.36,5.76,6.24,6.54,7.0,7.82,8.5],"lines":[[13.59,9.79,9.97,10.11,10.95,11.09,11.21,11.43,11.89,12.27,12.51,12.87,13.17,13.33],[17.77,14.09,14.39,14.51,14.67,15.71,15.89,16.09,16.35,16.47,16.77,17.29]]},"morning-again":{"tod":1.14,"welcome":2.3,"again":2.74,"words":[4.12,4.3,4.9,5.54,5.82,6.26,6.62,6.9,7.42,8.06,8.7],"lines":[[12.93,9.91,10.11,10.23,10.89,11.33,11.65,12.01,12.33,12.53,12.63]]},"afternoon-again":{"tod":1.18,"welcome":2.34,"again":2.66,"words":[3.84,4.02,4.58,5.18,5.46,5.82,6.2,6.44,6.96,7.74,8.18],"lines":[[12.47,9.44,9.64,9.76,10.42,10.86,11.18,11.54,11.86,12.06,12.16]]},"evening-again":{"tod":1.2,"welcome":2.36,"again":2.72,"words":[4.06,4.22,4.76,5.34,5.64,6.08,6.38,6.66,7.06,7.78,8.44],"lines":[[12.74,9.71,9.91,10.03,10.69,11.13,11.45,11.81,12.13,12.33,12.43]]}};
@@ -1133,7 +1137,9 @@ function heroIn(){
   /* Mies van der Rohe: the same building, finished, and the street that wakes up around it */
   const M=document.querySelector('.q-mies');
   if(M&&window.QuoteArch){
-    const D=drive(M,(L,ext,side,w)=>QuoteArch(L,ext,side,w,{rain:!!window.__gtRain&&hasFX&&!reduced}),.71,6,26,62,-40,784),ring=document.getElementById('cur-ring');
+    const D=drive(M,(L,ext,side,w)=>QuoteArch(L,ext,side,w,{rain:window.__gtDay==='rain'&&hasFX&&!reduced}),.71,6,26,62,-40,784),ring=document.getElementById('cur-ring');
+    /* this day counts as seen once it was really watched (the rain: once it is raining) */
+    const seen=setInterval(()=>{const S=D.scene();if(!S||!D.live()||S.state()[0]<(window.__gtDay==='rain'?55:12))return;clearInterval(seen);try{localStorage.setItem('gt-day',window.__gtDay);}catch(e){}},2000);
     /* the engineer with the red backpack can be clicked or tapped: he waves and says what he is doing */
     const on=(e,r)=>{const S=D.scene(),m=D.svg.getScreenCTM();return !!(S&&m&&D.live()&&S.hit((e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d,r));};
     M.addEventListener('pointermove',e=>{const S=D.scene();if(!S||e.pointerType==='touch')return;S.hover(on(e,70));ring.classList.toggle('me',on(e,24));});
