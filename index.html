@@ -43,10 +43,17 @@ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 <link rel="canonical" href="https://gtprasantharvind.github.io/Portfolio/">
 <meta property="og:url" content="https://gtprasantharvind.github.io/Portfolio/">
 <link rel="preload" as="image" href="assets/cut_towerbig.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Lora:ital@1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/space-grotesk-latin-700-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/space-grotesk-latin-400-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/lora-latin-400-italic.woff2">
 <style>
+/* the fonts are part of the site: nothing is loaded from another company, which matters where Google is blocked */
+@font-face{font-family:'Space Grotesk';font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/space-grotesk-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-weight:400;font-style:italic;font-display:swap;src:url(assets/fonts/lora-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-600-normal.woff2) format('woff2')}
 :root{
   --bg:#07090c; --bg2:#0b0e13; --card:#10141a; --line:rgba(140,190,220,.14);
   --text:#eef2f5; --muted:#8b98a5; --accent:#56C8F0;
@@ -186,6 +193,7 @@ h1 .w{display:inline-block;transform:translateY(115%)}
 /* the greeting of a special day, under the name */
 .quote .who .greet{display:block;margin-top:clamp(14px,2.2svh,22px);font:italic 400 clamp(15px,1.5vw,22px)/1.3 var(--s);letter-spacing:.01em;text-transform:none;color:#ffd9a0;opacity:0;transition:opacity 1.6s}
 .quote .who .greet.on{opacity:1}
+@media(max-width:560px){.quote .who .greet.long{font-size:clamp(11.5px,3.35vw,15px);text-wrap:balance}}
 .quote::before{content:'';width:44px;height:2px;background:var(--accent);margin-bottom:38px;position:relative;z-index:1}
 .quote{position:relative;overflow:hidden}
 .quote .ql,.quote .who{position:relative;z-index:1}
@@ -540,6 +548,180 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 #lb .lb-x{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
   background:rgba(10,13,17,.7);color:#cfd8de;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 #lb .lb-x:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- very wide screens: the text would look lost, so all of it grows together ---------- */
+@media(min-width:2200px){
+body{font-size:20.8px}
+.wrap{max-width:1664px}
+.ld-hello .w1 span{font-size:clamp(58px,12vw,221px)}
+.ld-hello .w2{font-size:clamp(17px,2.2vw,31.2px)}
+.ld-tod{font-size:15.6px}
+#loader .tag{font-size:14.3px}
+.ld-b{font-size:15.6px}
+.chrome{font-size:14.3px}
+#counter b{font-size:19.5px}
+.hero-in{max-width:1664px}
+.hero-eyebrow{font-size:15px}
+h1{font-size:clamp(54px,10.5vw,192.4px)}
+.hero-serif{font-size:clamp(17px,2.4vw,33.8px)}
+.hero-row p{font-size:19.5px;max-width:611px}
+.btn{font-size:18.2px}
+#scroll-cue{font-size:13.7px}
+#intro p{font-size:clamp(24px,3.6vw,57.2px);max-width:1365px}
+.ch-label{font-size:14.3px}
+.quote .who{font-size:14.3px}
+.q-again{font-size:14.3px}
+h2.ch-title{font-size:clamp(38px,6vw,109.2px)}
+.chip{font-size:14.3px}
+.hpanel{max-width:1430px}
+.hpanel .idx{font-size:14.3px}
+.hpanel .lab .serif{font-size:clamp(17px,2vw,31.2px)}
+.hpanel .lab .mono{font-size:13.7px}
+.hpanel.dark-panel .fcap{font-size:14.3px}
+#quiet .serif{font-size:clamp(18px,2.6vw,36.4px)}
+#quiet .mono{font-size:14.3px}
+.sheet .cap{font-size:13.7px}
+#models3d .bignum{font-size:clamp(160px,30vw,546px)}
+.m3d-head p{max-width:806px}
+#etabs .bignum{font-size:clamp(160px,30vw,546px)}
+.ak-card .fcap{font-size:14.3px}
+.ak-proj h3{font-size:14.3px}
+.ak-proj .st{font-size:15.6px}
+.ak-proj .nm{font-size:19.5px}
+.ak-proj .nm small{font-size:16.9px}
+.ak-proj .loc{font-size:15px}
+.stats b{font-size:clamp(30px,3.6vw,59.8px)}
+.stats b.sm{font-size:clamp(14px,1.3vw,22.1px)}
+.stats span{font-size:13.7px}
+.bim-render .serif{font-size:clamp(16px,1.7vw,27.3px)}
+.bim-render .mono{font-size:13.7px}
+.bim figcaption{font-size:14.3px}
+.xp-row .when{font-size:15px}
+.xp-row h3{font-size:clamp(18px,2.2vw,31.2px)}
+.xp-row .org{font-size:16.9px}
+.xp-row p{font-size:18.9px}
+.edu .when{font-size:13.7px}
+.edu h4{font-size:20.2px}
+.edu p{font-size:16.2px}
+#contact .cta{font-size:clamp(46px,9.5vw,169px)}
+#contact p.sub{max-width:624px}
+.c-links a,.c-links span{font-size:16.9px}
+footer{font-size:14.3px}
+#lb .nav{font-size:44.2px}
+#lb .lb-x{font-size:31.2px}
+.wrap>p[style*="max-width"]{max-width:858px!important}
+.quote.q-khan .ql span,.quote.q-mies .ql span{font-size:clamp(22px,2.32vw,60px)}
+.quote .who .greet{font-size:clamp(15px,1.5vw,34.32px)}
+}
+@media(min-width:3000px){
+body{font-size:24.8px}
+.wrap{max-width:1984px}
+.ld-hello .w1 span{font-size:clamp(58px,12vw,263.5px)}
+.ld-hello .w2{font-size:clamp(17px,2.2vw,37.2px)}
+.ld-tod{font-size:18.6px}
+#loader .tag{font-size:17.1px}
+.ld-b{font-size:18.6px}
+.chrome{font-size:17.1px}
+#counter b{font-size:23.2px}
+.hero-in{max-width:1984px}
+.hero-eyebrow{font-size:17.8px}
+h1{font-size:clamp(54px,10.5vw,229.4px)}
+.hero-serif{font-size:clamp(17px,2.4vw,40.3px)}
+.hero-row p{font-size:23.2px;max-width:728.5px}
+.btn{font-size:21.7px}
+#scroll-cue{font-size:16.3px}
+#intro p{font-size:clamp(24px,3.6vw,68.2px);max-width:1627.5px}
+.ch-label{font-size:17.1px}
+.quote .who{font-size:17.1px}
+.q-again{font-size:17.1px}
+h2.ch-title{font-size:clamp(38px,6vw,130.2px)}
+.chip{font-size:17.1px}
+.hpanel{max-width:1705px}
+.hpanel .idx{font-size:17.1px}
+.hpanel .lab .serif{font-size:clamp(17px,2vw,37.2px)}
+.hpanel .lab .mono{font-size:16.3px}
+.hpanel.dark-panel .fcap{font-size:17.1px}
+#quiet .serif{font-size:clamp(18px,2.6vw,43.4px)}
+#quiet .mono{font-size:17.1px}
+.sheet .cap{font-size:16.3px}
+#models3d .bignum{font-size:clamp(160px,30vw,651px)}
+.m3d-head p{max-width:961px}
+#etabs .bignum{font-size:clamp(160px,30vw,651px)}
+.ak-card .fcap{font-size:17.1px}
+.ak-proj h3{font-size:17.1px}
+.ak-proj .st{font-size:18.6px}
+.ak-proj .nm{font-size:23.2px}
+.ak-proj .nm small{font-size:20.2px}
+.ak-proj .loc{font-size:17.8px}
+.stats b{font-size:clamp(30px,3.6vw,71.3px)}
+.stats b.sm{font-size:clamp(14px,1.3vw,26.35px)}
+.stats span{font-size:16.3px}
+.bim-render .serif{font-size:clamp(16px,1.7vw,32.55px)}
+.bim-render .mono{font-size:16.3px}
+.bim figcaption{font-size:17.1px}
+.xp-row .when{font-size:17.8px}
+.xp-row h3{font-size:clamp(18px,2.2vw,37.2px)}
+.xp-row .org{font-size:20.2px}
+.xp-row p{font-size:22.5px}
+.edu .when{font-size:16.3px}
+.edu h4{font-size:24px}
+.edu p{font-size:19.4px}
+#contact .cta{font-size:clamp(46px,9.5vw,201.5px)}
+#contact p.sub{max-width:744px}
+.c-links a,.c-links span{font-size:20.2px}
+footer{font-size:17.1px}
+#lb .nav{font-size:52.7px}
+#lb .lb-x{font-size:37.2px}
+.wrap>p[style*="max-width"]{max-width:1023px!important}
+.quote.q-khan .ql span,.quote.q-mies .ql span{font-size:clamp(22px,2.32vw,74px)}
+.quote .who .greet{font-size:clamp(15px,1.5vw,40.92px)}
+}
+
+/* ---------- phones: nothing smaller than 11 px ---------- */
+@media(max-width:820px){
+  #brand,#contact-link,#scroll-cue,.tap-hint,#loader .tag,.ld-tod,footer,#quiet .qcap .mono,.sheet .cap,.hpanel .lab .mono,.bim-render .mono,.stats span,.edu .when,.hero-eyebrow{font-size:11px}
+  .hero-eyebrow{letter-spacing:.13em}.stats span{letter-spacing:.12em}
+  #brand,#contact-link{letter-spacing:.04em}
+  .quote.q-khan .who,.quote.q-mies .who{font-size:clamp(11px,2.7vw,13px);letter-spacing:.12em}
+}
+/* a long name goes on two lines, so that it can be read */
+@media(max-width:480px){
+  .quote.q-khan .who,.quote.q-mies .who{white-space:normal;line-height:1.7}
+  .quote.q-khan .who .role,.quote.q-mies .who .role{display:block;opacity:.75}
+  .quote.q-khan .who .role::before,.quote.q-mies .who .role::before{content:none}
+}
+@media(max-width:380px){#brand,#contact-link{font-size:11px;letter-spacing:0}.hero-eyebrow{letter-spacing:.07em}}
+
+/* ---------- a phone held sideways: words on one side, building on the other, like on a computer ---------- */
+@media(min-width:600px) and (max-width:999px) and (max-height:520px) and (min-aspect-ratio:3/2){
+  .quote.q-khan,.quote.q-mies{align-items:flex-start;text-align:left;justify-content:center;padding-top:0;padding-bottom:9vh}
+  .quote.q-khan{padding-left:53%;padding-right:3%}
+  .quote.q-mies{padding-left:9%;padding-right:46%}
+  .quote.q-khan .qdraw{left:31%;height:94.6%;top:52%}
+  .quote.q-mies .qdraw{left:71%;height:94.6%;top:52%}
+  .q-khan .ql.st{display:none}.q-khan .ql.sd{display:block}
+  .quote.q-khan .ql span,.quote.q-mies .ql span{font-size:clamp(14px,2.32vw,23px);white-space:nowrap;margin:0;max-width:none;text-wrap:initial}
+  .quote.q-khan .who,.quote.q-mies .who{margin-top:14px;font-size:11px;letter-spacing:.08em;white-space:normal}
+  .quote .who .greet.long{font-size:clamp(11.5px,1.55vw,15px);white-space:nowrap}
+}
+
+/* ---------- 3D is off in this browser ---------- */
+#on3d{display:none;background:none;color:var(--accent);border-color:var(--accent);font-family:var(--d);cursor:pointer}#on3d:hover{background:rgba(86,200,240,.12)}
+.no-3d #on3d{display:inline-flex}.no-3d .m3d-play{display:none}
+#hero .dots{position:absolute;z-index:0;top:6%;bottom:0;right:14%;width:min(34vw,44svh);background:url(assets/dots_tower.png) center top/contain no-repeat;opacity:.55;-webkit-mask:linear-gradient(#000 55%,transparent 96%);mask:linear-gradient(#000 55%,transparent 96%);pointer-events:none}
+@media(max-width:820px){#hero .dots{right:-6%;width:70vw;opacity:.2}}
+#d3d{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:28px;width:min(520px,calc(100vw - 32px));margin:auto;max-height:calc(100svh - 32px);overflow:auto}
+#d3d::backdrop{background:rgba(5,7,9,.8)}
+#d3d h3{font-size:22px;line-height:1.25;margin:0 40px 8px 0}
+#d3d p{color:var(--muted);font-size:15px;margin:0 0 14px}
+#d3d ol{margin:0 0 18px;padding-left:22px;font-size:15.5px;display:grid;gap:9px}
+#d3d ol b{color:#fff}
+#d3d .row{display:flex;flex-wrap:wrap;gap:10px}
+#d3d button{font-family:var(--d);cursor:pointer}
+#d3d .btn{min-height:44px;color:var(--text);background:none}
+#d3d .btn.go{background:var(--accent);color:#06222e}
+#d3d .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:24px;line-height:1}
+#d3d .x:hover{color:var(--accent)}
 </style>
 <noscript><style>#loader,#cur,#cur-ring{display:none!important}body,a{cursor:auto!important}
 h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:none!important}
@@ -676,6 +858,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
     <div class="m3d-head">
       <p>Seven of my ETABS models, drawn as particles from the model itself and coloured storey by storey. <span class="on-mouse">Hover a card to watch the building assemble, with the gravity load path running down to the foundation; click it to orbit and explore.</span><span class="on-touch">Tap a card to watch the building assemble, with the gravity load path running down to the foundation; tap it again to orbit and explore.</span></p>
       <button class="btn btn-line magnet m3d-play" type="button" data-ps-play="ps-models" data-cursor="PLAY"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Play all as one sequence</button>
+      <button class="btn btn-line" id="on3d" type="button">Turn on 3D</button>
     </div>
     <style>ps-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--psc-gap,28px)}
     ps-cards .psc-card{grid-column:span 2;position:relative;display:block;border:1px solid var(--psc-line,rgba(140,190,220,.14));border-radius:16px;overflow:hidden;background:#000}
@@ -805,6 +988,7 @@ h1 .w,.ch-title .w,#contact .cta .w,.quote .ql span,.ak-card,.xp-row{transform:n
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/quote-site.js"></script>
 <script src="assets/quote-arch.js?v=6"></script>
+<script src="assets/quote-canvas.js"></script>
 <script>
 /* ---- resilience: if CDN scripts failed, stub them and show content statically ---- */
 const hasFX = !!(window.gsap && window.ScrollTrigger);
@@ -851,13 +1035,20 @@ mqMobile.addEventListener('change', e => {
      Festivals that move with the Tamil or lunar calendar need their dates checked once a year */
   const D0=new Date(NOW),mo=D0.getMonth()+1,dd=D0.getDate(),yy=D0.getFullYear();
   const SPECIAL=[['newyear',mo===12&&dd===31?yy+1:mo===1&&dd<3?yy:null,y=>'Happy New Year '+y,74.8]];
+  /* Pongal, four days in a row: the date of the first one (Bhogi, in January) for each year; add the next year here */
+  const BHOGI={2027:14}[yy],P4=i=>mo===1&&BHOGI&&dd===BHOGI+i?yy:null;
+  SPECIAL.push(['bhogi',P4(0),()=>'Happy Bhogi · போகி நல்வாழ்த்துகள்',93.4],['pongal',P4(1),()=>'Happy Pongal · இனிய பொங்கல் நல்வாழ்த்துகள்',92],
+    ['mattu',P4(2),()=>'Happy Mattu Pongal · மாட்டுப் பொங்கல் நல்வாழ்த்துகள்',66],['kaanum',P4(3),()=>'Happy Kaanum Pongal · காணும் பொங்கல் நல்வாழ்த்துகள்',66]);
+  const FEST=['bhogi','pongal','mattu','kaanum'];
   const DAYS=['plain','rain','mist','wind'],asked=(/[?&]day=([a-z]+)\b/.exec(location.search)||[])[1];
   let was='plain',dealt='';try{was=localStorage.getItem('gt-day')||was;dealt=localStorage.getItem('gt-day-shown')||'';}catch(e){}
   const others=DAYS.filter(d=>d!==was&&d!==dealt);
   const sp=SPECIAL.find(q=>asked?q[0]===asked:q[1]);
   window.__gtDay=sp?sp[0]:asked?(DAYS.includes(asked)?asked:'plain'):last>0?others[Math.floor(Math.random()*others.length)]:'plain';
   window.__gtOpt={[window.__gtDay]:sp?sp[1]||(mo>6?yy+1:yy):1};
-  if(sp){const w=document.querySelector('.q-mies .who'),e=document.createElement('span');e.className='greet';e.textContent=sp[2](window.__gtOpt[sp[0]]);if(w)w.appendChild(e);window.__gtGreet=[e,sp[3]];}
+  if(sp){const w=document.querySelector('.q-mies .who'),e=document.createElement('span');e.textContent=sp[2](window.__gtOpt[sp[0]]);e.className='greet'+(e.textContent.length>30?' long':'');if(w)w.appendChild(e);window.__gtGreet=[e,sp[3]];
+    /* the scenes of Pongal are a file of their own, so nobody loads them on other days; it takes the place of QuoteArch */
+    if(FEST.includes(sp[0])){const f=document.createElement('script');f.src='assets/quote-pongal.js?v=1';document.head.appendChild(f);}}
   else if(!asked)try{localStorage.setItem('gt-day-shown',window.__gtDay);}catch(e){}
   const variant=part+(mode==='again'?'-again':'');
   /* word timings (seconds into each clip), measured from the recordings */
@@ -1038,7 +1229,7 @@ function heroIn(){
   const scene=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
   cam.position.set(0,0,7);
-  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});}catch(e){return;}   /* no WebGL: no cloud, but everything after this must still run */
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});}catch(e){const d=document.createElement('div');d.className='dots';d.setAttribute('aria-hidden','true');document.getElementById('hero').prepend(d);return;}   /* no 3D: a still picture of the cloud, and everything after this must still run */
   const PR=Math.min(devicePixelRatio,isMobile?1.25:1.5);   /* dots stay crisp; far fewer pixels to fill */
   renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth,innerHeight);
@@ -1115,23 +1306,30 @@ function heroIn(){
 (function(){
   /* Both drawings are built only when the visitor comes near them, run by themselves (never tied to the scrolling),
      run only while they are on screen, and are a still picture when motion is reduced or the animation library is missing. */
+  /* ?test=safari in the address: the canvas version in any browser, with a small counter (pictures per second) in the corner */
+  const TEST=/[?&]test=safari\b/.test(location.search),ONCANVAS=TEST;
+  if(TEST||/[?&]fps\b/.test(location.search)){const b=document.createElement('div');b.style.cssText='position:fixed;left:50%;'+(innerWidth>900?'top:14px':'bottom:14px')+';transform:translateX(-50%);z-index:999;padding:6px 12px;border-radius:99px;background:#0a0d11;border:1px solid #2b6485;color:#7fd4f5;font:600 12px/1.3 ui-monospace,Menlo,monospace;white-space:nowrap;pointer-events:none';document.body.append(b);
+    let n=0,t0=performance.now(),low=0,w=0,l=t0;const f=()=>{const t=performance.now();n++;w=Math.max(w,t-l);l=t;if(t-t0>=1000){const v=Math.round(n*1000/(t-t0));b.textContent=v+' fps · slowest '+Math.round(w)+' ms · '+(ONCANVAS?'canvas':'svg')+(innerWidth>900?' · '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio:'');n=0;w=0;t0=t;}requestAnimationFrame(f);};f();}
   const drive=(A,make,cxSide,mPhone,mWide,stillAt,hi,lo)=>{   /* hi, lo: the highest and lowest line of the drawing, in its own units */
     const layers=[...A.querySelectorAll('.qdraw')],base=layers[0],still=!hasFX||reduced;let S=null,sig='',raf=0,last=0,go=false,vis=false,slow=0,seen=0;
+    /* Safari redraws a whole SVG picture for every small movement: there the same scene is painted on a canvas (assets/quote-canvas.js) */
+    const P=ONCANVAS&&!still&&window.QuoteCanvas?QuoteCanvas(A,layers):null,L=P?P.layers:layers;A.__canvas=P;
     /* measure the screen and lay the scene out to fit; again whenever its size changes, carrying the clock over */
     const above=matchMedia('(max-aspect-ratio:109/100)');
     /* words on top: the drawing fills the room between them and the "Swipe again" note */
     const place=()=>{let h='',top='';if(above.matches&&A.clientHeight){const q=A.getBoundingClientRect(),t=A.querySelector('.who').getBoundingClientRect().bottom-q.top+18,b=A.clientHeight-50,k=Math.max(.3,Math.min((b-t)/(lo-hi),A.clientWidth/440));h=800*k+'px';top=b-lo*k+400*k+'px';}
       A.querySelectorAll('.qdraw').forEach(l=>{l.style.height=h;l.style.top=top;});};
     const fit=()=>{place();const box=base.getBoundingClientRect(),px=box.height/800,W=A.clientWidth;if(!px||!W)return;
-      const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10)').matches,m=innerWidth<821?mPhone:mWide,cx=side?cxSide:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
-      const at=S&&S.state();layers.forEach(l=>l.replaceChildren());
+      const side=matchMedia('(min-width:1000px) and (min-aspect-ratio:11/10),(min-width:600px) and (max-width:999px) and (max-height:520px) and (min-aspect-ratio:3/2)').matches,m=innerWidth<821?mPhone:mWide,cx=side?cxSide:.5,now=[W,px.toFixed(2),side].join();if(now===sig)return;sig=now;
+      const at=S&&S.state();if(P){P.fit();P.clear();}else layers.forEach(l=>l.replaceChildren());
       const a=[...A.querySelectorAll('.ql')].find(l=>l.offsetParent).getBoundingClientRect(),b=A.querySelector('.who').getBoundingClientRect(),y0=(a.top-box.top)/px-16,y1=(b.bottom-box.top)/px+14,mid=box.left+box.width/2;
-      S=make(layers,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,[y0,y1,200+(a.left-mid)/px,200+(a.right-mid)/px,px]);
-      if(still)S.seek(stillAt);else if(at)S.restore(at);else S.reset();};
+      S=make(L,[200-W*cx/px+m,200+W*(1-cx)/px-m],side,[y0,y1,200+(a.left-mid)/px,200+(a.right-mid)/px,px]);
+      if(still)S.seek(stillAt);else if(at)S.restore(at);else S.reset();if(P)P.paint();};
     let rz;const build=()=>{if(S)return;fit();if('ResizeObserver' in window)new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,120);}).observe(A);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);};
-    const loop=n=>{const gap=n-last;last=n;S.tick(Math.min(.1,gap/1000));
-      /* a machine that cannot keep up gets less to do, so the movement stays even */
-      if(gap<250){seen++;if(gap>27)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
+    const loop=n=>{const gap=n-last;last=n;S.tick(Math.min(.1,gap/1000));if(P)P.paint();
+      /* a machine that cannot keep up gets less to do, so the movement stays even. An iPhone in Low Power Mode shows 30 pictures
+         a second (33 ms each) on purpose: that is not slow */
+      if(gap<250){seen++;if(gap>42)slow++;if(seen>=90){if(slow>40)S.easier();seen=slow=0;}}
       raf=requestAnimationFrame(loop);};
     const run=()=>{cancelAnimationFrame(raf);if(S&&go&&vis&&!still){last=performance.now();raf=requestAnimationFrame(loop);}};
     if('IntersectionObserver' in window){
@@ -1512,6 +1710,23 @@ function splitWords(p){
   /* 3D model cards in a browser without 3D: open the still pictures here instead */
   const cards3=[...document.querySelectorAll('.psc-card')],pics3=cards3.map(c=>c.querySelector('img'));
   let can=null;const no3d=()=>{if(can===null)try{can=!!document.createElement('canvas').getContext('webgl2');}catch(e){can=false;}return !can;};
+  /* 3D is switched off: a website cannot switch it on, so the button shows the few steps for this very browser. When the visitor comes back
+     with 3D on, the button is gone by itself, because this is asked again on every visit */
+  if(no3d()){document.documentElement.classList.add('no-3d');
+    const ua=navigator.userAgent,touch=matchMedia('(hover:none)').matches,ios=/iPhone|iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,
+      b=/Edg\//.test(ua)?'edge':/Firefox|FxiOS/.test(ua)&&!ios?'firefox':/Chrome|Chromium/.test(ua)?'chrome':/Safari/.test(ua)||ios?'safari':'other',
+      G={chrome:touch?['Close other tabs and open this page again.','Update <b>Chrome</b> in the Play Store, then restart the phone.']:['Open <b>Settings</b> from the menu ⋮ and choose <b>System</b>.','Turn on <b>Use graphics acceleration when available</b>.','Press <b>Relaunch</b> and open this page again.'],
+        edge:['Open <b>Settings</b> from the menu … and choose <b>System and performance</b>.','Turn on <b>Use graphics acceleration when available</b>.','Press <b>Restart</b> and open this page again.'],
+        firefox:['Open <b>Settings</b>, then <b>General</b>, and scroll to <b>Performance</b>.','Tick <b>Use recommended performance settings</b>.','Restart Firefox and open this page again.'],
+        safari:ios?['3D is normally on. It is off when <b>Lockdown Mode</b> is on.','In Safari, tap the page menu in the address bar, open the settings for this website and turn <b>Lockdown Mode</b> off for it.','Load this page again.']:['3D is normally on. It is off when <b>Lockdown Mode</b> is on.','Open <b>Safari → Settings → Websites → Lockdown Mode</b> and turn it off for this website only.','Load this page again.'],
+        other:['Look for <b>graphics</b> or <b>hardware acceleration</b> in the settings of your browser and turn it on.','Restart the browser and open this page again.']}[b],
+      adr={chrome:touch?'':'chrome://settings/system',edge:'edge://settings/system',firefox:'about:preferences#general'}[b]||'';
+    const d=document.createElement('dialog');d.id='d3d';d.setAttribute('aria-labelledby','d3h');
+    d.innerHTML=`<button class="x" type="button" aria-label="Close">×</button><h3 id="d3h">3D is off in this browser</h3><p>A website is not allowed to turn it on, but it takes you less than a minute:</p><ol>${G.map(q=>'<li>'+q+'</li>').join('')}</ol>${adr?'<p>Quicker: copy the address of that settings page, open a new tab and paste it.</p>':''}<div class="row">${adr?'<button class="btn go cp" type="button">Copy settings address</button>':''}<button class="btn btn-line pic" type="button">See the pictures instead</button></div>`;
+    document.body.append(d);const open=()=>d.showModal?d.showModal():d.setAttribute('open',''),shut=()=>d.close?d.close():d.removeAttribute('open');
+    document.getElementById('on3d').addEventListener('click',open);d.querySelector('.x').addEventListener('click',shut);d.addEventListener('click',e=>{if(e.target===d)shut();});
+    d.querySelector('.pic').addEventListener('click',()=>{shut();show(0,pics3);});
+    const cp=d.querySelector('.cp');if(cp)cp.addEventListener('click',()=>{const ok=()=>{cp.textContent='Copied: '+adr;},no=()=>{cp.textContent=adr;};navigator.clipboard?navigator.clipboard.writeText(adr).then(ok,no):no();});}
   const still=i=>e=>{if(!no3d())return;e.preventDefault();e.stopImmediatePropagation();show(i,pics3);};
   cards3.forEach((c,i)=>c.addEventListener('click',still(i),true));
   document.querySelectorAll('.m3d-play').forEach(b=>b.addEventListener('click',still(0),true));
